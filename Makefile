@@ -1,0 +1,13 @@
+include .env
+
+DB_URI="postgresql://$(DB_USERNAME):$(DB_PASSWORD)@localhost:5430/$(DB_DATABASE)?sslmode=disable"
+MIGRATIONS_PATH=internal/infrastructure/migrations
+step=1
+
+migrate-make:
+	migrate create -ext=sql -dir=$(MIGRATIONS_PATH) -tz "UTC" $(name)
+
+migrate-up:
+	migrate -path=$(MIGRATIONS_PATH) -database $(DB_URI) -verbose up $(step)
+migrate-down:
+	migrate -path=$(MIGRATIONS_PATH) -database $(DB_URI) -verbose down $(step)

@@ -7,12 +7,14 @@ import (
 )
 
 type Config struct {
-	Port       string `mapstructure:"PORT"`
+	Port string `mapstructure:"PORT"`
+
 	DBHost     string `mapstructure:"DB_HOST"`
 	DBName     string `mapstructure:"DB_DATABASE"`
 	DBUsername string `mapstructure:"DB_USERNAME"`
 	DBPassword string `mapstructure:"DB_PASSWORD"`
 	DBPort     string `mapstructure:"DB_PORT"`
+	Schema     string `mapstructure:"SCHEMA"`
 
 	JWTSecret string `mapstructure:"JWT_SECRET"`
 }
