@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  api:
+    build:
+      context: ./docker/
+      dockerfile: go-air.Dockerfile
+    restart: on-failure
+    volumes:
+      - .:/app
+    working_dir: /app
+    ports:
+      - ${PORT}:${PORT}
+    depends_on:
+      - postgres
+    networks:
+      - recruiting-web-backend-network
+  postgres:
+    image: postgres:16-alpine
+    restart: on-failure
+    volumes:
+      - recruiting-web-backend-vol-db:/var/lib/postgresql/data
+    environment:
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_DATABASE}
+      TZ: Asia/Bangkok
+    ports:
+      - "5430:5432"
+    networks:
+      - recruiting-web-backend-network
+volumes:
+  recruiting-web-backend-vol-db:
+    driver: local
+networks:
+  recruiting-web-backend-network:
+    driver: bridge
