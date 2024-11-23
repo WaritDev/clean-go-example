@@ -11,5 +11,10 @@ func JwtMiddleware(jwtSecret string) func(*fiber.Ctx) error {
 			JWTAlg: jwtware.HS256,
 			Key:    []byte(jwtSecret),
 		},
+		ErrorHandler: func(c *fiber.Ctx, err error) error {
+			return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{
+				"message": err.Error(),
+			})
+		},
 	})
 }
