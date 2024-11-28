@@ -1,4 +1,4 @@
-version: '3.8'
+version: "3.8"
 
 services:
   api:
@@ -15,6 +15,7 @@ services:
       - postgres
     networks:
       - recruiting-web-backend-network
+
   postgres:
     image: postgres:16-alpine
     restart: on-failure
@@ -29,9 +30,27 @@ services:
       - "5430:5432"
     networks:
       - recruiting-web-backend-network
+
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: pgadmin4_container
+    restart: always
+    ports:
+      - "8888:80"
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PG_EMAIL}
+      PGADMIN_DEFAULT_PASSWORD: ${PG_PASSWORD}
+    volumes:
+      - recruiting-web-backend-vol-pgadmin:/var/lib/pgadmin
+    networks:
+      - recruiting-web-backend-network
+
 volumes:
   recruiting-web-backend-vol-db:
     driver: local
+  recruiting-web-backend-vol-pgadmin: 
+    driver: local
+
 networks:
   recruiting-web-backend-network:
     driver: bridge
