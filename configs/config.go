@@ -16,7 +16,12 @@ type Config struct {
 	DBPort     string `mapstructure:"DB_PORT"`
 	Schema     string `mapstructure:"SCHEMA"`
 
-	JWTSecret string `mapstructure:"JWT_SECRET"`
+	JWTSecret     string `mapstructure:"JWT_SECRET"`
+	JWTExpiration string `mapstructure:"JWT_EXPIRATION"`
+
+	GoogleClientID     string `mapstructure:"GOOGLE_CLIENT_ID"`
+	GoogleClientSecret string `mapstructure:"GOOGLE_CLIENT_SECRET"`
+	RedirectURL        string `mapstructure:"REDIRECT_URL"`
 }
 
 func NewConfig() *Config {

@@ -13,6 +13,9 @@ func InitialHandler(db *sqlx.DB, cfg *configs.Config) *rest.Handler {
 	userService := usecases.NewUserService(userRepo, cfg)
 	userHandler := rest.NewUserHandler(userService)
 
-	handler := rest.ProvideHandler(userHandler)
+	authService := usecases.NewAuthService(cfg, userRepo)
+	authHandler := rest.NewAuthHandler(authService)
+
+	handler := rest.ProvideHandler(userHandler, authHandler)
 	return handler
 }

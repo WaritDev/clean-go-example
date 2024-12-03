@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"github.com/cnc-csku/recruiting-web-backend/internal/handler"
+	google_auth "github.com/cnc-csku/recruiting-web-backend/internal/infrastructure/auth"
 	"github.com/cnc-csku/recruiting-web-backend/router"
 	"github.com/jmoiron/sqlx"
 	"log"
@@ -33,9 +34,11 @@ func main() {
 
 	defer db.Close()
 
+	google_auth.InitGoogleAuth(cfg)
+
 	_handler := handler.InitialHandler(db, cfg)
 
-	router.RegisterApiRputer(app, _handler, cfg)
+	router.RegisterApiRouter(app, _handler, cfg)
 
 	if err := app.Listen(fmt.Sprintf(":%s", cfg.Port)); err != nil {
 		log.Fatal(err)

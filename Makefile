@@ -6,7 +6,8 @@ step=1
 
 migrate-make:
 	migrate create -ext=sql -dir=$(MIGRATIONS_PATH) -tz "UTC" $(name)
-
+migrate-schema:
+	migrate -path=$(MIGRATIONS_PATH) -database $(DB_URI) -verbose up
 migrate-up:
 	migrate -path=$(MIGRATIONS_PATH) -database $(DB_URI) -verbose up $(step)
 migrate-down:

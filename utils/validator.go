@@ -1,10 +1,10 @@
 package utils
 
 import (
+	"errors"
 	"fmt"
-	"strings"
-
 	valid "github.com/go-playground/validator/v10"
+	"strings"
 )
 
 var validate = valid.New()
@@ -18,11 +18,14 @@ func ValidateStruct[T any](payload T) *ValidateError {
 	err := validate.Struct(payload)
 	errMsg := ""
 	if err != nil {
-		for _, err := range err.(valid.ValidationErrors) {
-			tmp := strings.Split(err.StructNamespace(), ".")
-			msg := fmt.Sprintf("%s is %s", tmp[len(tmp)-1], err.Tag())
-			msg = strings.ToLower(string(msg[0])) + msg[1:]
-			errMsg = errMsg + msg + ", "
+		var ve valid.ValidationErrors
+		if errors.As(err, &ve) {
+			for _, err := range err.(valid.ValidationErrors) {
+				tmp := strings.Split(err.StructNamespace(), ".")
+				msg := fmt.Sprintf("%s is %s", tmp[len(tmp)-1], err.Tag())
+				msg = strings.ToLower(string(msg[0])) + msg[1:]
+				errMsg = errMsg + msg + ", "
+			}
 		}
 
 		return &ValidateError{

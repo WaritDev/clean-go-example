@@ -7,7 +7,7 @@ import (
 	"github.com/gofiber/fiber/v2"
 )
 
-func RegisterApiRputer(app *fiber.App, handler *rest.Handler, cfg *configs.Config) {
+func RegisterApiRouter(app *fiber.App, handler *rest.Handler, cfg *configs.Config) {
 	api := app.Group("/")
 
 	// Health check
@@ -17,12 +17,21 @@ func RegisterApiRputer(app *fiber.App, handler *rest.Handler, cfg *configs.Confi
 		})
 	})
 
-	app.Post("/register", handler.User.Register)
-	app.Post("/login", handler.User.Login)
+	api.Post("/register", handler.User.Register)
+
+	gAuth := api.Group("/auth/google")
+	gAuth.Get("/", handler.Auth.GoogleSignIn)
+	gAuth.Get("/callback", handler.Auth.Callback)
 
 	api.Use(middlewares.JwtMiddleware(cfg.JWTSecret))
 
 	api.Get("/protected", func(c *fiber.Ctx) error {
+		return c.Status(fiber.StatusOK).JSON(fiber.Map{
+			"message": "protected route",
+		})
+	})
+
+	api.Post("/protected", func(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusOK).JSON(fiber.Map{
 			"message": "protected route",
 		})
