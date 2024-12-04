@@ -3,10 +3,11 @@ package main
 import (
 	"context"
 	"fmt"
+	"log"
+
 	"github.com/cnc-csku/recruiting-web-backend/internal/handler"
 	"github.com/cnc-csku/recruiting-web-backend/router"
 	"github.com/jmoiron/sqlx"
-	"log"
 
 	"github.com/cnc-csku/recruiting-web-backend/configs"
 	"github.com/gofiber/fiber/v2"
@@ -35,6 +36,7 @@ func main() {
 
 	_handler := handler.InitialHandler(db, cfg)
 
+	router.QuestionApiRouter(app, _handler)
 	router.RegisterApiRputer(app, _handler, cfg)
 
 	if err := app.Listen(fmt.Sprintf(":%s", cfg.Port)); err != nil {
