@@ -20,5 +20,4 @@ type FilterQuestion struct {
 	QuestionType       string `json:"question_type"`
 	QuestionDifficulty string `json:"question_difficulty"`
 	SortBy             string `json:"sort_by"`
-	SortOrder          string `json:"sort_order"`
 }

@@ -3,6 +3,7 @@ package pgsql
 import (
 	"context"
 	"database/sql"
+	"fmt"
 	"log"
 
 	"github.com/cnc-csku/recruiting-web-backend/domain/repositories"
@@ -107,11 +108,47 @@ func (q *QuestionSQLRepository) FindById(ctx context.Context, id string) (*respo
 	return res, nil
 }
 
+func isFirst(count *int) string {
+	if *count > 0 {
+		return "AND "
+	} else if *count == 0 {
+		*count++
+	}
+	return ""
+}
+
 // GetQuestions implements repositories.QuestionRepository.
 func (q *QuestionSQLRepository) GetQuestions(ctx context.Context, filter *requests.FilterQuestion) ([]responses.QuestionResponse, error) {
 	// must implement filter later
 	var questions []responses.QuestionResponse
-	rows, err := q.db.QueryContext(ctx, "SELECT id , question , expected_ans , question_type , question_difficulty ,  number_of_usage FROM questions")
+	filterQuery := ""
+	if filter != nil {
+		count := 0
+		filterQuery += " WHERE "
+		if filter.Keyword != "" {
+			isFirst(&count)
+			filterQuery += fmt.Sprintf("question LIKE '%%%s%%'", filter.Keyword)
+		}
+
+		if filter.QuestionDifficulty != "" {
+			isFirst(&count)
+			filterQuery += fmt.Sprintf("question_difficulty = %s", filter.QuestionDifficulty)
+		}
+
+		if filter.QuestionType != "" {
+			isFirst(&count)
+			filterQuery += fmt.Sprintf("question_type = %s", filter.QuestionDifficulty)
+		}
+		if count == 0 {
+			filterQuery = ""
+		}
+
+		if filter.SortBy != "" {
+			filterQuery += fmt.Sprintf("ORDER BY %s", filter.SortBy)
+		}
+
+	}
+	rows, err := q.db.QueryContext(ctx, "SELECT id , question , expected_ans , question_type , question_difficulty ,  number_of_usage FROM questions"+filterQuery)
 
 	if err != nil {
 		log.Printf("err : %v", err)

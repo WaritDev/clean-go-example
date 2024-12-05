@@ -147,7 +147,7 @@ func (q *questionHandler) UpdateQuestion(ctx *fiber.Ctx) error {
 		})
 	}
 
-	res ,  err := q.service.UpdateQuestion(ctx.Context(), id, req)
+	res, err := q.service.UpdateQuestion(ctx.Context(), id, req)
 
 	switch {
 	case err == sql.ErrNoRows:
