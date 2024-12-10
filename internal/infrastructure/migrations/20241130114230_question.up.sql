@@ -1,5 +1,3 @@
-DROP TYPE IF EXISTS question_type_enum CASCADE;
-DROP TYPE IF EXISTS question_difficulty_enum CASCADE;
 CREATE TYPE question_type_enum AS ENUM ('improvise', 'attitude', 'knowledge');
 CREATE TYPE question_difficulty_enum AS ENUM ('easy', 'normal', 'hard');
 
