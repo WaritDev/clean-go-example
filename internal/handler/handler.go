@@ -13,6 +13,10 @@ func InitialHandler(db *sqlx.DB, cfg *configs.Config) *rest.Handler {
 	userService := usecases.NewUserService(userRepo, cfg)
 	userHandler := rest.NewUserHandler(userService)
 
-	handler := rest.ProvideHandler(userHandler)
+	questionRepo := pgsql.NewQuestionSQLRepository(db)
+	questionService := usecases.NewQuestionService(questionRepo)
+	questionHandler := rest.NewQuestionHandler(questionService)
+
+	handler := rest.ProvideHandler(userHandler, questionHandler)
 	return handler
 }
