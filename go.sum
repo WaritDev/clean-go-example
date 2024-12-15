@@ -1,7 +1,5 @@
 filippo.io/edwards25519 v1.1.0 h1:FNf4tywRC1HmFuKW5xopWpigGjJKiJSV0Cqo0cJWDaA=
 filippo.io/edwards25519 v1.1.0/go.mod h1:BxyFTGdWcka3PhytdK4V28tE5sGfRvvvRV7EaN4VDT4=
-github.com/cnc-csku/recruiting-web-backend v0.0.0-20240909043140-c324d7ced8fd h1:bCqCFjlWDd4JPC9jjaSvRW1gE4GhUmru/ec38lYWiz0=
-github.com/cnc-csku/recruiting-web-backend v0.0.0-20240909043140-c324d7ced8fd/go.mod h1:/ajon6mZK7VJYVWAdDS8KunjaGM0OemwHmat7pGtpH8=
 github.com/MicahParks/keyfunc/v2 v2.1.0 h1:6ZXKb9Rp6qp1bDbJefnG7cTH8yMN1IC/4nf+GVjO99k=
 github.com/MicahParks/keyfunc/v2 v2.1.0/go.mod h1:rW42fi+xgLJ2FRRXAfNx9ZA8WpD4OeE/yHVMteCkw9k=
 github.com/andybalholm/brotli v1.0.5 h1:8uQZIdzKmjc/iuPu7O2ioW48L81FgatrcpfFmiq/cCs=

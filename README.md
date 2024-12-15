@@ -11,7 +11,7 @@
 1. Clone this repository:
 
     ```bash
-    git clone 
+    git clone https://github.com/cnc-csku/cnc-recruit-backend.git
     ```
 
 2. Install dependencies:
