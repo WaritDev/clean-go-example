@@ -11,6 +11,7 @@ import (
 
 type NisitInfoHandler interface {
 	Create(c *fiber.Ctx) error
+	Edit(c *fiber.Ctx) error
 	FindNisitInfoById(c *fiber.Ctx) error
 }
 
@@ -38,7 +39,7 @@ func (n *nisitInfoHandler) Create(c *fiber.Ctx) error {
 	}
 
 	// Create Nisit Info
-	if err := n.service.Create(c.Context(), req) ; err != nil {
+	if err := n.service.Create(c.Context(), req); err != nil {
 		switch err {
 		default:
 			return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
@@ -51,8 +52,8 @@ func (n *nisitInfoHandler) Create(c *fiber.Ctx) error {
 }
 
 func (n *nisitInfoHandler) FindNisitInfoById(c *fiber.Ctx) error {
-	var id uuid.UUID 
-	if err := id.Scan(c.Params("ID")) ; err != nil {
+	var id uuid.UUID
+	if err := id.Scan(c.Params("ID")); err != nil {
 		c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
 			"error": err.Error(),
 		})
@@ -82,4 +83,34 @@ func (n *nisitInfoHandler) FindNisitInfoById(c *fiber.Ctx) error {
 	}
 
 	return c.Status(fiber.StatusOK).JSON(nisitInfo)
+}
+
+func (n *nisitInfoHandler) Edit(c *fiber.Ctx) error {
+	var id uuid.UUID
+	err := id.Scan(c.Params("ID"))
+	//log.Print(id)
+	if err != nil {
+		return err
+	}
+
+	var req *requests.NisitInfoEditRequest
+	if err := c.BodyParser(&req); err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"error": err.Error(),
+		})
+	}
+
+	// Validate request
+	if err := utils.ValidateStruct(req); err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(err)
+	}
+
+	// Update Nisit Info
+	if err := n.service.Edit(c.Context(), req, id); err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"error": err.Error(),
+		})
+	}
+
+	return c.SendStatus(fiber.StatusOK)
 }

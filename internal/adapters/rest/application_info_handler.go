@@ -38,7 +38,7 @@ func (a *applicationInfoHandler) FindByApplicationInfoId(c *fiber.Ctx) error {
 	if err := utils.ValidateStruct(req); err != nil {
 		return c.Status(fiber.StatusBadRequest).JSON(err)
 	}
-	
+
 	// Find ApplicationInfo
 	applicationInfo, err := a.service.GetApplicationInfoById(c.Context(), req)
 	if err != nil {

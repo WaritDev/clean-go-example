@@ -36,6 +36,42 @@ func (n *NisitInfoPostgreSQLRepository) Create(ctx context.Context, req *request
 	return err
 }
 
+func (n *NisitInfoPostgreSQLRepository) Update(ctx context.Context, req *requests.NisitInfoEditRequest, id uuid.UUID) error {
+    query := `
+    UPDATE public.nisit_infos
+	SET 
+		nisit_id = COALESCE($2, nisit_id),
+		name = COALESCE($3, name),
+		lastname = COALESCE($4, lastname),
+		nickname = COALESCE($5, nickname),
+		type_of_dpm = COALESCE($6, type_of_dpm),
+		social_contact = COALESCE($7, social_contact),
+		phone_number = COALESCE($8, phone_number),
+		current_living = COALESCE($9, current_living),
+		image_url = COALESCE($10, image_url),
+		updated_at = $11
+		WHERE id = $1;
+	`
+
+	// Execute the query
+	_, err := n.db.ExecContext(ctx, query,
+		id,
+		req.NisitId,
+		req.Name,
+		req.Lastname,
+		req.Nickname,
+		req.TypeOfDpm,
+		req.SocialContact,
+		req.PhoneNumber,
+		req.CurrentLiving,
+		req.ImageURL,
+		time.Now(),
+	)
+
+    return err
+}
+
+
 func (n *NisitInfoPostgreSQLRepository) FindNisitInfoById(ctx context.Context, id string) (*models.NisitInfo, error) {
 	var nisitInfo models.NisitInfo
 	err := n.db.GetContext(ctx, &nisitInfo, "SELECT * from nisit_infos WHERE id = $1", id)

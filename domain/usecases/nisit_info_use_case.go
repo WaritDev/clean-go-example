@@ -2,6 +2,7 @@ package usecases
 
 import (
 	"context"
+	"github.com/google/uuid"
 
 	"github.com/cnc-csku/recruiting-web-backend/domain/exceptions"
 	"github.com/cnc-csku/recruiting-web-backend/domain/repositories"
@@ -11,22 +12,23 @@ import (
 
 type NisitInfoUseCase interface {
 	Create(ctx context.Context, req *requests.NisitInfoCreateRequest) error
+	Edit(ctx context.Context, req *requests.NisitInfoEditRequest, id uuid.UUID) error
 	GetNisitInfoById(ctx context.Context, id string) (*responses.NisitInfoResponse, error)
 }
 
 type nisitInfoService struct {
-	nisitInfoRepo repositories.NisitInfoRepository
+	nisitInfoRepo       repositories.NisitInfoRepository
 	applicationInfoRepo repositories.ApplicationInfoRepository
 }
 
 func NewNisitInfoService(nisitInfoRepo repositories.NisitInfoRepository, applicationInfoRepo repositories.ApplicationInfoRepository) NisitInfoUseCase {
 	return &nisitInfoService{
-		nisitInfoRepo: nisitInfoRepo,
+		nisitInfoRepo:       nisitInfoRepo,
 		applicationInfoRepo: applicationInfoRepo,
 	}
 }
 
-func (n *nisitInfoService) Create(ctx context.Context, req *requests.NisitInfoCreateRequest) error{
+func (n *nisitInfoService) Create(ctx context.Context, req *requests.NisitInfoCreateRequest) error {
 	// Create Application Info First
 	id, err := n.applicationInfoRepo.Create(ctx, req)
 	if err != nil {
@@ -35,6 +37,10 @@ func (n *nisitInfoService) Create(ctx context.Context, req *requests.NisitInfoCr
 
 	// Create Nisit Info
 	return n.nisitInfoRepo.Create(ctx, req, id)
+}
+
+func (n *nisitInfoService) Edit(ctx context.Context, req *requests.NisitInfoEditRequest, id uuid.UUID) error {
+	return n.nisitInfoRepo.Update(ctx, req, id)
 }
 
 func (n *nisitInfoService) GetNisitInfoById(ctx context.Context, id string) (*responses.NisitInfoResponse, error) {
@@ -49,19 +55,19 @@ func (n *nisitInfoService) GetNisitInfoById(ctx context.Context, id string) (*re
 	}
 
 	return &responses.NisitInfoResponse{
-		ID: nisitInfo.ID,
-		UserId: nisitInfo.UserId,
-		NisitId: nisitInfo.NisitId,
-		Name: nisitInfo.Name,
-		Lastname: nisitInfo.Lastname,
-		Nickname: nisitInfo.Nickname,
-		TypeOfDpm: nisitInfo.TypeOfDpm,
-		SocialContact: nisitInfo.SocialContact,
-		PhoneNumber: nisitInfo.PhoneNumber,
-		CurrentLiving: nisitInfo.CurrentLiving,
-		ImageURL: nisitInfo.ImageURL,
+		ID:                nisitInfo.ID,
+		UserId:            nisitInfo.UserId,
+		NisitId:           nisitInfo.NisitId,
+		Name:              nisitInfo.Name,
+		Lastname:          nisitInfo.Lastname,
+		Nickname:          nisitInfo.Nickname,
+		TypeOfDpm:         nisitInfo.TypeOfDpm,
+		SocialContact:     nisitInfo.SocialContact,
+		PhoneNumber:       nisitInfo.PhoneNumber,
+		CurrentLiving:     nisitInfo.CurrentLiving,
+		ImageURL:          nisitInfo.ImageURL,
 		ApplicationInfoId: nisitInfo.ApplicationInfoId,
-		CreatedAt: nisitInfo.CreatedAt,
-		UpdatedAt: nisitInfo.UpdatedAt,
+		CreatedAt:         nisitInfo.CreatedAt,
+		UpdatedAt:         nisitInfo.UpdatedAt,
 	}, nil
 }
