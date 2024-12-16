@@ -1,0 +1,67 @@
+package usecases
+
+import (
+	"context"
+
+	"github.com/cnc-csku/recruiting-web-backend/domain/exceptions"
+	"github.com/cnc-csku/recruiting-web-backend/domain/repositories"
+	"github.com/cnc-csku/recruiting-web-backend/domain/requests"
+	"github.com/cnc-csku/recruiting-web-backend/domain/responses"
+)
+
+type NisitInfoUseCase interface {
+	Create(ctx context.Context, req *requests.NisitInfoCreateRequest) error
+	GetNisitInfoById(ctx context.Context, id string) (*responses.NisitInfoResponse, error)
+}
+
+type nisitInfoService struct {
+	nisitInfoRepo repositories.NisitInfoRepository
+	applicationInfoRepo repositories.ApplicationInfoRepository
+}
+
+func NewNisitInfoService(nisitInfoRepo repositories.NisitInfoRepository, applicationInfoRepo repositories.ApplicationInfoRepository) NisitInfoUseCase {
+	return &nisitInfoService{
+		nisitInfoRepo: nisitInfoRepo,
+		applicationInfoRepo: applicationInfoRepo,
+	}
+}
+
+func (n *nisitInfoService) Create(ctx context.Context, req *requests.NisitInfoCreateRequest) error{
+	// Create Application Info First
+	id, err := n.applicationInfoRepo.Create(ctx, req)
+	if err != nil {
+		return err
+	}
+
+	// Create Nisit Info
+	return n.nisitInfoRepo.Create(ctx, req, id)
+}
+
+func (n *nisitInfoService) GetNisitInfoById(ctx context.Context, id string) (*responses.NisitInfoResponse, error) {
+	nisitInfo, err := n.nisitInfoRepo.FindNisitInfoById(ctx, id)
+
+	if err != nil {
+		return nil, err
+	}
+
+	if nisitInfo == nil {
+		return nil, exceptions.ErrNisitInfoNotFound
+	}
+
+	return &responses.NisitInfoResponse{
+		ID: nisitInfo.ID,
+		UserId: nisitInfo.UserId,
+		NisitId: nisitInfo.NisitId,
+		Name: nisitInfo.Name,
+		Lastname: nisitInfo.Lastname,
+		Nickname: nisitInfo.Nickname,
+		TypeOfDpm: nisitInfo.TypeOfDpm,
+		SocialContact: nisitInfo.SocialContact,
+		PhoneNumber: nisitInfo.PhoneNumber,
+		CurrentLiving: nisitInfo.CurrentLiving,
+		ImageURL: nisitInfo.ImageURL,
+		ApplicationInfoId: nisitInfo.ApplicationInfoId,
+		CreatedAt: nisitInfo.CreatedAt,
+		UpdatedAt: nisitInfo.UpdatedAt,
+	}, nil
+}

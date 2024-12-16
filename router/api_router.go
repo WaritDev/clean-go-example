@@ -3,7 +3,7 @@ package router
 import (
 	"github.com/cnc-csku/recruiting-web-backend/configs"
 	"github.com/cnc-csku/recruiting-web-backend/internal/adapters/rest"
-	"github.com/cnc-csku/recruiting-web-backend/middlewares"
+	// "github.com/cnc-csku/recruiting-web-backend/middlewares"
 	"github.com/gofiber/fiber/v2"
 )
 
@@ -23,7 +23,11 @@ func RegisterApiRouter(app *fiber.App, handler *rest.Handler, cfg *configs.Confi
 	gAuth.Get("/", handler.Auth.GoogleSignIn)
 	gAuth.Get("/callback", handler.Auth.Callback)
 
-	api.Use(middlewares.JwtMiddleware(cfg.JWTSecret))
+	app.Post("/app", handler.NisitInfo.Create)
+	app.Get("/app/:ID", handler.ApplicationInfo.FindByApplicationInfoId)
+	app.Get("/nisit/:ID", handler.NisitInfo.FindNisitInfoById)
+
+	// api.Use(middlewares.JwtMiddleware(cfg.JWTSecret))
 
 	api.Get("/protected", func(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusOK).JSON(fiber.Map{

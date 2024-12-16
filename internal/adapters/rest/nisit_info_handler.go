@@ -1,0 +1,85 @@
+package rest
+
+import (
+	"github.com/cnc-csku/recruiting-web-backend/domain/exceptions"
+	"github.com/cnc-csku/recruiting-web-backend/domain/requests"
+	"github.com/cnc-csku/recruiting-web-backend/domain/usecases"
+	"github.com/cnc-csku/recruiting-web-backend/utils"
+	"github.com/gofiber/fiber/v2"
+	"github.com/google/uuid"
+)
+
+type NisitInfoHandler interface {
+	Create(c *fiber.Ctx) error
+	FindNisitInfoById(c *fiber.Ctx) error
+}
+
+type nisitInfoHandler struct {
+	service usecases.NisitInfoUseCase
+}
+
+func NewNisitInfoHandler(service usecases.NisitInfoUseCase) NisitInfoHandler {
+	return &nisitInfoHandler{
+		service: service,
+	}
+}
+
+func (n *nisitInfoHandler) Create(c *fiber.Ctx) error {
+	var req *requests.NisitInfoCreateRequest
+	if err := c.BodyParser(&req); err != nil {
+		c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"error": err.Error(),
+		})
+	}
+
+	// Validate request
+	if err := utils.ValidateStruct(req); err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(err)
+	}
+
+	// Create Nisit Info
+	if err := n.service.Create(c.Context(), req) ; err != nil {
+		switch err {
+		default:
+			return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+				"error": err.Error(),
+			})
+		}
+	}
+
+	return c.SendStatus(fiber.StatusOK)
+}
+
+func (n *nisitInfoHandler) FindNisitInfoById(c *fiber.Ctx) error {
+	var id uuid.UUID 
+	if err := id.Scan(c.Params("ID")) ; err != nil {
+		c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"error": err.Error(),
+		})
+	}
+
+	req := &requests.NisitInfoFindRequest{
+		NisitInfoID: id.String(),
+	}
+	// Validate request
+	if err := utils.ValidateStruct(req); err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(err)
+	}
+
+	//find NisitInfo
+	nisitInfo, err := n.service.GetNisitInfoById(c.Context(), req.NisitInfoID)
+	if err != nil {
+		switch err {
+		case exceptions.ErrNisitInfoNotFound:
+			return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+				"error": "Nisit Info Not Found",
+			})
+		default:
+			return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+				"error": err.Error(),
+			})
+		}
+	}
+
+	return c.Status(fiber.StatusOK).JSON(nisitInfo)
+}
