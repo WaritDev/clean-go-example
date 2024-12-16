@@ -13,7 +13,7 @@ func JwtMiddleware(jwtSecret string) func(*fiber.Ctx) error {
 		},
 		ErrorHandler: func(c *fiber.Ctx, err error) error {
 			return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{
-				"message": err.Error(),
+				"message": "Invalid or expired token",
 			})
 		},
 	})
