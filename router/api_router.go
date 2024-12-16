@@ -31,12 +31,17 @@ func RegisterApiRouter(app *fiber.App, handler *rest.Handler, cfg *configs.Confi
 		})
 	})
 
-	api.Post("/protected", func(c *fiber.Ctx) error {
-		return c.Status(fiber.StatusOK).JSON(fiber.Map{
-			"message": "protected route",
-		})
-	})
-
 	// User
 	//api.Post("/users", handler.User.CreateUser)
+}
+
+func QuestionApiRouter(app *fiber.App, handler *rest.Handler) {
+	api := app.Group("/questions")
+
+	api.Get("/", handler.Question.GetQuestions)
+	api.Get("/:id", handler.Question.GetQuestion)
+	api.Post("/", handler.Question.CreateQuestion)
+	api.Put("/:id", handler.Question.UpdateQuestion)
+	api.Delete("/:id", handler.Question.DeleteQuestion)
+
 }

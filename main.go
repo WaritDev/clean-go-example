@@ -3,15 +3,15 @@ package main
 import (
 	"context"
 	"fmt"
-	"github.com/cnc-csku/recruiting-web-backend/internal/handler"
-	google_auth "github.com/cnc-csku/recruiting-web-backend/internal/infrastructure/auth"
-	"github.com/cnc-csku/recruiting-web-backend/router"
-	"github.com/jmoiron/sqlx"
 	"log"
 
 	"github.com/cnc-csku/recruiting-web-backend/configs"
+	"github.com/cnc-csku/recruiting-web-backend/internal/handler"
+	google_auth "github.com/cnc-csku/recruiting-web-backend/internal/infrastructure/auth"
+	"github.com/cnc-csku/recruiting-web-backend/router"
 	"github.com/gofiber/fiber/v2"
 	_ "github.com/jackc/pgx/v5/stdlib"
+	"github.com/jmoiron/sqlx"
 )
 
 func main() {
@@ -39,6 +39,7 @@ func main() {
 	_handler := handler.InitialHandler(db, cfg)
 
 	router.RegisterApiRouter(app, _handler, cfg)
+	router.QuestionApiRouter(app, _handler)
 
 	if err := app.Listen(fmt.Sprintf(":%s", cfg.Port)); err != nil {
 		log.Fatal(err)
