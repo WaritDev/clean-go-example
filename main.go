@@ -5,13 +5,13 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/cnc-csku/recruiting-web-backend/internal/handler"
-	"github.com/cnc-csku/recruiting-web-backend/router"
-	"github.com/jmoiron/sqlx"
-
 	"github.com/cnc-csku/recruiting-web-backend/configs"
+	"github.com/cnc-csku/recruiting-web-backend/internal/handler"
+	google_auth "github.com/cnc-csku/recruiting-web-backend/internal/infrastructure/auth"
+	"github.com/cnc-csku/recruiting-web-backend/router"
 	"github.com/gofiber/fiber/v2"
 	_ "github.com/jackc/pgx/v5/stdlib"
+	"github.com/jmoiron/sqlx"
 )
 
 func main() {
@@ -34,10 +34,12 @@ func main() {
 
 	defer db.Close()
 
+	google_auth.InitGoogleAuth(cfg)
+
 	_handler := handler.InitialHandler(db, cfg)
 
+	router.RegisterApiRouter(app, _handler, cfg)
 	router.QuestionApiRouter(app, _handler)
-	router.RegisterApiRputer(app, _handler, cfg)
 
 	if err := app.Listen(fmt.Sprintf(":%s", cfg.Port)); err != nil {
 		log.Fatal(err)

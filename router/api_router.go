@@ -3,10 +3,11 @@ package router
 import (
 	"github.com/cnc-csku/recruiting-web-backend/configs"
 	"github.com/cnc-csku/recruiting-web-backend/internal/adapters/rest"
+	"github.com/cnc-csku/recruiting-web-backend/middlewares"
 	"github.com/gofiber/fiber/v2"
 )
 
-func RegisterApiRputer(app *fiber.App, handler *rest.Handler, cfg *configs.Config) {
+func RegisterApiRouter(app *fiber.App, handler *rest.Handler, cfg *configs.Config) {
 	api := app.Group("/")
 
 	// Health check
@@ -16,17 +17,13 @@ func RegisterApiRputer(app *fiber.App, handler *rest.Handler, cfg *configs.Confi
 		})
 	})
 
-	api.Get("/test", func(c *fiber.Ctx) error {
-		return c.Status(fiber.StatusOK).JSON(fiber.Map{
-			"success": true,
-			"test":    "I want to be ninja",
-		})
-	})
+	api.Post("/register", handler.User.Register)
 
-	app.Post("/register", handler.User.Register)
-	app.Post("/login", handler.User.Login)
+	gAuth := api.Group("/auth/google")
+	gAuth.Get("/", handler.Auth.GoogleSignIn)
+	gAuth.Get("/callback", handler.Auth.Callback)
 
-	// api.Use(middlewares.JwtMiddleware(cfg.JWTSecret))
+	api.Use(middlewares.JwtMiddleware(cfg.JWTSecret))
 
 	api.Get("/protected", func(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusOK).JSON(fiber.Map{
