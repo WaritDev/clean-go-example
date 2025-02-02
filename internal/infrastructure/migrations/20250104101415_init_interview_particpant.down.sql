@@ -1,0 +1,3 @@
+ALTER TABLE interviews_particpants DROP CONSTRAINT fk_interviews_particpants_user_id;
+ALTER TABLE interviews_particpants DROP CONSTRAINT fk_interviews_particpants_interview_id;
+DROP TABLE IF EXISTS interviews_particpants;

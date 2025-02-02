@@ -20,7 +20,7 @@ func InitialHandler(db *sqlx.DB, cfg *configs.Config) *rest.Handler {
 	questionService := usecases.NewQuestionService(questionRepo)
 	questionHandler := rest.NewQuestionHandler(questionService)
 
-  	applicationInfoRepo := pgsql.NewApplicationInfoMySQLRepository(db)
+	applicationInfoRepo := pgsql.NewApplicationInfoMySQLRepository(db)
 	applicationInfoService := usecases.NewApplicationInfoService(applicationInfoRepo)
 	applicationInfoHandler := rest.NewApplicationHandler(applicationInfoService)
 
@@ -28,7 +28,11 @@ func InitialHandler(db *sqlx.DB, cfg *configs.Config) *rest.Handler {
 	nisitInfoService := usecases.NewNisitInfoService(nisitInfoRepo, applicationInfoRepo)
 	nisitInfoHandler := rest.NewNisitInfoHandler(nisitInfoService)
 
-	handler := rest.ProvideHandler(userHandler, authHandler, questionHandler, applicationInfoHandler, nisitInfoHandler)
+	interviewRepo := pgsql.NewInterviewPGSQLRepository(db)
+	interviewService := usecases.NewInterviewService(interviewRepo)
+	interviewHandler := rest.NewInterviewHandler(interviewService)
+
+	handler := rest.ProvideHandler(userHandler, authHandler, questionHandler, applicationInfoHandler, nisitInfoHandler, interviewHandler)
 
 	return handler
 }

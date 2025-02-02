@@ -33,11 +33,8 @@ func RegisterApiRouter(app *fiber.App, handler *rest.Handler, cfg *configs.Confi
 	api.Use(middlewares.JwtMiddleware(cfg.JWTSecret))
 	api.Use(middlewares.RbacMiddleware())
 
-	api.Get("/protected", func(c *fiber.Ctx) error {
-		return c.Status(fiber.StatusOK).JSON(fiber.Map{
-			"message": "protected route",
-		})
-	})
+	api.Get("/interview", handler.Interview.GetAll)
+	api.Patch("/interview/reserve/:ID", handler.Interview.ReserveOne)
 
 	adminApiRouter(app, handler)
 }
@@ -45,11 +42,8 @@ func RegisterApiRouter(app *fiber.App, handler *rest.Handler, cfg *configs.Confi
 func adminApiRouter(app *fiber.App, handler *rest.Handler) {
 	api := app.Group("/admin", middlewares.RbacMiddleware())
 
-	api.Get("/protected", func(c *fiber.Ctx) error {
-		return c.Status(fiber.StatusForbidden).JSON(fiber.Map{
-			"message": "protected route",
-		})
-	})
+	// Interview
+	api.Post("/interview", handler.Interview.Create)
 }
 
 func QuestionApiRouter(app *fiber.App, handler *rest.Handler) {
