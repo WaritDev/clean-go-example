@@ -56,7 +56,7 @@ func (a authHandler) Login(c *fiber.Ctx) error {
 }
 
 func (a authHandler) GoogleSignIn(c *fiber.Ctx) error {
-	url := a.service.GoogleSignIn(c)
+	url := a.service.GoogleSignIn()
 
 	if url == "" {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{})

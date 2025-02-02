@@ -22,6 +22,7 @@ type Config struct {
 	GoogleClientID     string `mapstructure:"GOOGLE_CLIENT_ID"`
 	GoogleClientSecret string `mapstructure:"GOOGLE_CLIENT_SECRET"`
 	RedirectURL        string `mapstructure:"REDIRECT_URL"`
+	GoogleUserInfo     string `mapstructure:"GOOGLE_USER_INFO"`
 }
 
 func NewConfig() *Config {

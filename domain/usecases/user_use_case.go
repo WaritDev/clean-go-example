@@ -4,12 +4,13 @@ import (
 	"context"
 	"github.com/cnc-csku/recruiting-web-backend/configs"
 	"github.com/cnc-csku/recruiting-web-backend/domain/exceptions"
+	"github.com/cnc-csku/recruiting-web-backend/domain/models"
 	"github.com/cnc-csku/recruiting-web-backend/domain/repositories"
 	"github.com/cnc-csku/recruiting-web-backend/domain/requests"
 )
 
 type UserUseCase interface {
-	Register(ctx context.Context, req *requests.UserRegisterRequest) error
+	Register(ctx context.Context, req *requests.UserRegisterRequest) (*models.User, error)
 }
 
 type userService struct {
@@ -24,16 +25,16 @@ func NewUserService(userRepo repositories.UserRepository, config *configs.Config
 	}
 }
 
-func (u *userService) Register(ctx context.Context, req *requests.UserRegisterRequest) error {
+func (u *userService) Register(ctx context.Context, req *requests.UserRegisterRequest) (*models.User, error) {
 	// Find user by email
 	user, err := u.userRepo.FindByEmail(ctx, req.Email)
 	if err != nil {
-		return err
+		return nil, err
 	}
 
 	// Check if user already exist
 	if user != nil {
-		return exceptions.ErrDuplicatedEmail
+		return nil, exceptions.ErrDuplicatedEmail
 	}
 
 	return u.userRepo.Create(ctx, req)

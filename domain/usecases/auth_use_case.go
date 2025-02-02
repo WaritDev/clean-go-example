@@ -18,8 +18,8 @@ import (
 
 type AuthUseCase interface {
 	Login(ctx context.Context, req *requests.AuthLoginRequest) (*responses.AuthResponse, error)
-	GoogleSignIn(ctx *fiber.Ctx) string
-	GoogleCallback(ctx *fiber.Ctx) (*responses.GoogleResponse, error)
+	GoogleSignIn() string
+	GoogleCallback(ctx *fiber.Ctx) (*responses.AuthResponse, error)
 }
 
 type authService struct {
@@ -59,12 +59,12 @@ func (a *authService) Login(ctx context.Context, req *requests.AuthLoginRequest)
 	}, nil
 }
 
-func (a *authService) GoogleSignIn(ctx *fiber.Ctx) string {
+func (a *authService) GoogleSignIn() string {
 	url := auth.GoogleOauthConfig.AuthCodeURL(auth.GoogleOauthState)
 	return url
 }
 
-func (a *authService) GoogleCallback(ctx *fiber.Ctx) (*responses.GoogleResponse, error) {
+func (a *authService) GoogleCallback(ctx *fiber.Ctx) (*responses.AuthResponse, error) {
 	state := ctx.Query("state")
 	if state != auth.GoogleOauthState {
 		log.Error("invalid state")
@@ -80,7 +80,7 @@ func (a *authService) GoogleCallback(ctx *fiber.Ctx) (*responses.GoogleResponse,
 
 	// Fetch user info
 	client := auth.GoogleOauthConfig.Client(ctx.Context(), token)
-	resp, err := client.Get("https://www.googleapis.com/oauth2/v2/userinfo?access_token=" + token.AccessToken)
+	resp, err := client.Get(a.config.GoogleUserInfo + token.AccessToken)
 	if err != nil {
 		log.Error(err)
 		return nil, exceptions.ErrGoogleAuth
@@ -88,20 +88,46 @@ func (a *authService) GoogleCallback(ctx *fiber.Ctx) (*responses.GoogleResponse,
 	defer resp.Body.Close()
 
 	var userInfo map[string]interface{}
-	if err := json.NewDecoder(resp.Body).Decode(&userInfo); err != nil {
+	if err = json.NewDecoder(resp.Body).Decode(&userInfo); err != nil {
 		log.Error(err)
 		return nil, exceptions.ErrDecodeUserInfo
 	}
 
-	return &responses.GoogleResponse{
-		Email:   userInfo["email"].(string),
-		Name:    userInfo["name"].(string),
-		Picture: userInfo["picture"].(string),
+	// new a not exist user
+	user, err := a.userRepo.FindByEmail(ctx.Context(), userInfo["email"].(string))
+
+	if err != nil && user == nil {
+		newUser := &requests.UserRegisterRequest{
+			Email:   userInfo["email"].(string),
+			Name:    userInfo["name"].(string),
+			Picture: userInfo["picture"].(string),
+		}
+
+		user, err = a.userRepo.Create(ctx.Context(), newUser)
+		if err != nil {
+			log.Error(err)
+			return nil, err
+		}
+	} else if err != nil {
+		log.Error(err)
+		return nil, err
+	}
+
+	// generate JWT
+	accessToken, err := a.genJWTAccessToken(user)
+	if err != nil {
+		return nil, err
+	}
+
+	return &responses.AuthResponse{
+		Email:       user.Email,
+		Name:        user.Name,
+		AccessToken: accessToken,
 	}, nil
 
 }
 
-func (a authService) genJWTAccessToken(user *models.User) (string, error) {
+func (a *authService) genJWTAccessToken(user *models.User) (string, error) {
 	expiration, err := time.ParseDuration(a.config.JWTExpiration)
 	if err != nil {
 		return "", err
@@ -113,11 +139,11 @@ func (a authService) genJWTAccessToken(user *models.User) (string, error) {
 		"id":    user.ID,
 		"name":  user.Name,
 		"email": user.Email,
+		"role":  user.Role,
 		"exp":   expireAt.Unix(),
 	}
 
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
-
 	// Sign the token with the secret
 	tokenString, err := token.SignedString([]byte(a.config.JWTSecret))
 	if err != nil {

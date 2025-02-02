@@ -37,7 +37,7 @@ func (u *userHandler) Register(c *fiber.Ctx) error {
 	}
 
 	// Register user
-	if err := u.service.Register(c.Context(), req); err != nil {
+	if _, err := u.service.Register(c.Context(), req); err != nil {
 		switch err {
 		case exceptions.ErrDuplicatedEmail:
 			return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{

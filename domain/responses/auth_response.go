@@ -3,7 +3,7 @@ package responses
 type AuthResponse struct {
 	Email       string `json:"email"`
 	Name        string `json:"name"`
-	AccessToken string `json:"accessToken"`
+	AccessToken string `json:"token"`
 }
 
 type GoogleResponse struct {
