@@ -5,6 +5,7 @@ import (
 	"github.com/cnc-csku/recruiting-web-backend/internal/adapters/rest"
 	"github.com/cnc-csku/recruiting-web-backend/middlewares"
 
+
 	// "github.com/cnc-csku/recruiting-web-backend/middlewares"
 	"github.com/gofiber/fiber/v2"
 )
@@ -55,4 +56,13 @@ func QuestionApiRouter(app *fiber.App, handler *rest.Handler) {
 	api.Put("/:id", handler.Question.UpdateQuestion)
 	api.Delete("/:id", handler.Question.DeleteQuestion)
 
+}
+
+func NisitQuestionRouter(app *fiber.App, handler *rest.Handler) {
+	api := app.Group("/nisit-question")
+	api.Get("/:nisit_id", handler.NisitQuestion.GetQuestionsByNisitId)
+	api.Post("/:nisit_id/:question_id", handler.NisitQuestion.AssignQuestion)
+	api.Delete("/:nisit_id/:question_id", handler.NisitQuestion.UnAssignQuestion)
+	api.Put("/score/:nisit_id/:question_id", handler.NisitQuestion.AssignScore)
+	api.Put("/comment/:nisit_id/:question_id", handler.NisitQuestion.AssignComment)
 }

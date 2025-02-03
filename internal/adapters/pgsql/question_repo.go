@@ -48,7 +48,6 @@ func (q *QuestionSQLRepository) DeleteById(ctx context.Context, id string) error
 	}
 	row, err := result.RowsAffected()
 	if row == 0 {
-		log.Printf("no rows founded")
 		return sql.ErrNoRows
 	}
 
@@ -101,11 +100,14 @@ func (q *QuestionSQLRepository) FindById(ctx context.Context, id string) (*respo
 		&res.NumberOfUsage,
 	)
 
-	if err != nil {
+	switch err {
+	case sql.ErrNoRows:
+		return nil, nil
+	case nil:
+		return res, nil
+	default:
 		return nil, err
 	}
-
-	return res, nil
 }
 
 func isFirst(count *int) string {

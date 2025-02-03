@@ -32,7 +32,10 @@ func InitialHandler(db *sqlx.DB, cfg *configs.Config) *rest.Handler {
 	interviewService := usecases.NewInterviewService(interviewRepo)
 	interviewHandler := rest.NewInterviewHandler(interviewService)
 
-	handler := rest.ProvideHandler(userHandler, authHandler, questionHandler, applicationInfoHandler, nisitInfoHandler, interviewHandler)
+	nisitQuestionRepo := pgsql.NewNisitQuestionSQLRepository(db)
+	nisitQuestionService := usecases.NewNisitQuestionServide(nisitQuestionRepo , questionRepo , nisitInfoRepo)
+	nisitQuestionHandler := rest.NewNisitQuestionHandler(nisitQuestionService)
+	handler := rest.ProvideHandler(userHandler, authHandler, questionHandler, applicationInfoHandler, nisitInfoHandler, interviewHandler , nisitQuestionHandler)
 
 	return handler
 }

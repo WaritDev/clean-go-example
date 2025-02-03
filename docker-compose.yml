@@ -37,6 +37,8 @@ services:
     restart: always
     ports:
       - "8888:80"
+    depends_on:
+      - postgres
     environment:
       PGADMIN_DEFAULT_EMAIL: ${PG_EMAIL}
       PGADMIN_DEFAULT_PASSWORD: ${PG_PASSWORD}

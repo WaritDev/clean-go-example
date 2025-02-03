@@ -1,1 +1,3 @@
-DROP TABLE IF EXISTS NisitQuestions;
+ALTER TABLE nisit_questions DROP CONSTRAINT IF EXISTS nisit_id_fk CASCADE;
+ALTER TABLE nisit_questions DROP CONSTRAINT IF EXISTS question_id_fk CASCADE;
+DROP TABLE IF EXISTS nisit_questions CASCADE;
