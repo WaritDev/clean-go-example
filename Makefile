@@ -12,3 +12,5 @@ migrate-up:
 	migrate -path=$(MIGRATIONS_PATH) -database $(DB_URI) -verbose up $(step)
 migrate-down:
 	migrate -path=$(MIGRATIONS_PATH) -database $(DB_URI) -verbose down $(step)
+migrate-force:
+	migrate -path=$(MIGRATIONS_PATH) -database $(DB_URI)  force $(version)

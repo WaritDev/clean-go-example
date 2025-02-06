@@ -89,7 +89,7 @@ func (q *questionHandler) GetQuestion(ctx *fiber.Ctx) error {
 	questionResponse, err := q.service.GetQuestionById(ctx.Context(), id)
 
 	switch {
-	case err == sql.ErrNoRows:
+	case questionResponse == nil:
 		{
 			return ctx.SendStatus(fiber.StatusNotFound)
 		}
@@ -120,7 +120,7 @@ func (q *questionHandler) GetQuestions(ctx *fiber.Ctx) error {
 	questions, err := q.service.GetQuestions(ctx.Context(), filter)
 
 	switch {
-	case err == sql.ErrNoRows:
+	case questions == nil:
 		{
 			return ctx.SendStatus(fiber.StatusNotFound)
 		}
@@ -150,7 +150,7 @@ func (q *questionHandler) UpdateQuestion(ctx *fiber.Ctx) error {
 	res, err := q.service.UpdateQuestion(ctx.Context(), id, req)
 
 	switch {
-	case err == sql.ErrNoRows:
+	case res == nil:
 		{
 			return ctx.Status(fiber.StatusNotFound).JSON(fiber.Map{
 				"message": "no row founded",

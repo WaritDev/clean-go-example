@@ -10,6 +10,7 @@ import (
 	google_auth "github.com/cnc-csku/recruiting-web-backend/internal/infrastructure/auth"
 	"github.com/cnc-csku/recruiting-web-backend/router"
 	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v2/middleware/cors"
 	_ "github.com/jackc/pgx/v5/stdlib"
 	"github.com/jmoiron/sqlx"
 )
@@ -20,6 +21,13 @@ func main() {
 	ctx := context.Background()
 
 	cfg := configs.NewConfig()
+
+	app.Use(cors.New(cors.Config{
+		AllowOrigins:     cfg.CORSAllowOrigins,
+		AllowHeaders:     "Origin, Content-Type, Accept, Authorization",
+		AllowCredentials: true,
+		AllowMethods:     "GET, POST, PUT, DELETE, PATCH",
+	}))
 
 	pgURI := fmt.Sprintf("host=%s port=%s user=%s password=%s dbname=%s sslmode=disable",
 		cfg.DBHost, cfg.DBPort, cfg.DBUsername, cfg.DBPassword, cfg.DBName)
@@ -40,6 +48,7 @@ func main() {
 
 	router.RegisterApiRouter(app, _handler, cfg)
 	router.QuestionApiRouter(app, _handler)
+	router.NisitQuestionRouter(app, _handler)
 
 	if err := app.Listen(fmt.Sprintf(":%s", cfg.Port)); err != nil {
 		log.Fatal(err)

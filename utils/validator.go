@@ -30,7 +30,7 @@ func ValidateStruct[T any](payload T) *ValidateError {
 
 		return &ValidateError{
 			Error:   "Invalid request",
-			Message: errMsg[:len(errMsg)-2],
+			Message: strings.TrimSuffix(errMsg, ", "),
 		}
 	}
 
