@@ -14,6 +14,8 @@ type NisitQuestionSQLRepository struct {
 	db *sqlx.DB
 }
 
+
+
 func NewNisitQuestionSQLRepository(db *sqlx.DB) repositories.NisitQuestionRepository {
 	return &NisitQuestionSQLRepository{
 		db: db,
@@ -42,33 +44,17 @@ func (n *NisitQuestionSQLRepository) AddQuestionToNisit(ctx context.Context, nis
 	return nil
 }
 
-// GiveCommentToNisit implements repositories.NisitQuestionRepository.
-func (n *NisitQuestionSQLRepository) GiveCommentToNisit(ctx context.Context, nisitId string, questionId string, comment string) error {
-	query := `UPDATE nisit_questions SET comment=$1 WHERE nisit_id = $2 AND question_id = $3`
-
-	result, err := n.db.ExecContext(ctx, query, comment, nisitId, questionId)
-	if err != nil {
-		return err
+// GiveCommentAnsScoreToNisit implements repositories.NisitQuestionRepository.
+func (n *NisitQuestionSQLRepository) GiveCommentAnsScoreToNisit(ctx context.Context, nisitId string, questionId string, comment string, score int) error {
+	if (score < 0 || score > 5){
+		return exceptions.ErrScoreInvalid
 	}
-
-	row, err := result.RowsAffected()
-
-	if err != nil {
-		return err
+	if (comment == ""){
+		return exceptions.ErrFieldRequired
 	}
+	query := `UPDATE nisit_questions SET comment=$1 , score = $2 WHERE nisit_id = $3 AND question_id = $4`
 
-	if row == 0 {
-		return exceptions.ErrNoQuestionFoundInThisNisit
-	}
-
-	return nil
-}
-
-// GiveScoreToNisit implements repositories.NisitQuestionRepository.
-func (n *NisitQuestionSQLRepository) GiveScoreToNisit(ctx context.Context, nisitId string, questionId string, score int) error {
-	query := `UPDATE nisit_questions SET score=$1 WHERE nisit_id = $2 AND question_id = $3`
-
-	result, err := n.db.ExecContext(ctx, query, score, nisitId, questionId)
+	result, err := n.db.ExecContext(ctx, query,  comment, score, nisitId, questionId)
 	if err != nil {
 		return err
 	}

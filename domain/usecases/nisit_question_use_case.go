@@ -11,8 +11,7 @@ import (
 type NisitQuestionUseCase interface {
 	AssignQuestion(ctx context.Context, nisit_id string, question_id string) error
 	UnAssignQuestion(ctx context.Context, nisit_id string, question_id string) error
-	AssignComment(ctx context.Context, nisit_id string, question_id string, comment string) error
-	AssignScore(ctx context.Context, nisit_id string, question_id string, score int) error
+	AssignCommentAndScore(ctx context.Context, nisit_id string, question_id string, comment string, score int) error
 	GetAssignedQuestion(ctx context.Context, nisit_id string) ([]responses.NisitQuestionResponse, error)
 }
 
@@ -30,10 +29,14 @@ func NewNisitQuestionServide(nisitQuestionRepo repositories.NisitQuestionReposit
 	}
 }
 
-// AssignComment implements NisitQuestionUseCase.
-func (n *nisitQuestionService) AssignComment(ctx context.Context, nisit_id string, question_id string, comment string) error {
+// AssignCommentAndScore implements NisitQuestionUseCase.
+func (n *nisitQuestionService) AssignCommentAndScore(ctx context.Context, nisit_id string, question_id string, comment string, score int) error {
 	if nisit_id == "" || question_id == "" || comment == "" {
-		return exceptions.ErrInputInvalid
+		return exceptions.ErrFieldRequired
+	}
+
+	if score < 0 || score > 5 {
+		return exceptions.ErrScoreInvalid
 	}
 	nisit, err := n.nisitRepo.FindNisitInfoById(ctx, nisit_id)
 	if err != nil {
@@ -52,7 +55,7 @@ func (n *nisitQuestionService) AssignComment(ctx context.Context, nisit_id strin
 		return exceptions.ErrQuestionNotFound
 	}
 
-	return n.nisitQuestionRepo.GiveCommentToNisit(ctx, nisit_id, question_id, comment)
+	return n.nisitQuestionRepo.GiveCommentAnsScoreToNisit(ctx, nisit_id, question_id, comment, score)
 }
 
 // AssignQuestion implements NisitQuestionUseCase.
@@ -77,7 +80,7 @@ func (n *nisitQuestionService) AssignQuestion(ctx context.Context, nisit_id stri
 		return exceptions.ErrQuestionNotFound
 	}
 
-	exist , err := n.nisitQuestionRepo.CheckExistingNisitQuestion(ctx , nisit_id , question_id)
+	exist, err := n.nisitQuestionRepo.CheckExistingNisitQuestion(ctx, nisit_id, question_id)
 	if err != nil {
 		return err
 	}
@@ -85,38 +88,8 @@ func (n *nisitQuestionService) AssignQuestion(ctx context.Context, nisit_id stri
 	if exist {
 		return exceptions.ErrQuestionAlreadyAssign
 	}
-	
-
 
 	return n.nisitQuestionRepo.AddQuestionToNisit(ctx, nisit_id, question_id)
-}
-
-// AssignScore implements NisitQuestionUseCase.
-func (n *nisitQuestionService) AssignScore(ctx context.Context, nisit_id string, question_id string, score int) error {
-	if nisit_id == "" || question_id == "" {
-		return exceptions.ErrInputInvalid
-	}
-	nisit, err := n.nisitRepo.FindNisitInfoById(ctx, nisit_id)
-	if err != nil {
-		return err
-	}
-	if nisit == nil {
-		return exceptions.ErrNisitInfoNotFound
-	}
-
-	question, err := n.questionRepo.FindById(ctx, question_id)
-	if err != nil {
-		return err
-	}
-
-	if question == nil {
-		return exceptions.ErrQuestionNotFound
-	}
-
-	if score < 0 || score > 5 {
-		return exceptions.ErrScoreInvalid
-	}
-	return n.nisitQuestionRepo.GiveScoreToNisit(ctx, nisit_id, question_id, score)
 }
 
 // GetAssignedQuestion implements NisitQuestionUseCase.

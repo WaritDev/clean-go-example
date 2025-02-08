@@ -1,9 +1,6 @@
 package requests
 
-type NisitQuestionCommentRequest struct {
+type NisitQuestionCommentAndScoreRequest struct {
 	Comment string `json:"comment"`
-}
-
-type NisitQuestionScoreRequest struct {
-	Score int `json:"score"`
+	Score   int    `json:"score"`
 }

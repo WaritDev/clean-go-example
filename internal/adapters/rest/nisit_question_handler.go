@@ -10,8 +10,7 @@ import (
 type NisitQuestionHandler interface {
 	AssignQuestion(ctx *fiber.Ctx) error
 	UnAssignQuestion(ctx *fiber.Ctx) error
-	AssignScore(ctx *fiber.Ctx) error
-	AssignComment(ctx *fiber.Ctx) error
+	AssignCommentAndScore(ctx *fiber.Ctx) error
 	GetQuestionsByNisitId(ctx *fiber.Ctx) error
 }
 
@@ -26,14 +25,14 @@ func NewNisitQuestionHandler(handler usecases.NisitQuestionUseCase) NisitQuestio
 }
 
 // AssignComment implements NisitQuestionHandler.
-func (n *nisitQuestionHandler) AssignComment(ctx *fiber.Ctx) error {
+func (n *nisitQuestionHandler) AssignCommentAndScore(ctx *fiber.Ctx) error {
 	nisit_id := ctx.Params("nisit_id")
 	question_id := ctx.Params("question_id")
 	if nisit_id == "" || question_id == "" {
 		return ctx.SendStatus(fiber.StatusBadRequest)
 	}
 
-	var req requests.NisitQuestionCommentRequest
+	var req requests.NisitQuestionCommentAndScoreRequest
 	err := ctx.BodyParser(&req)
 	if err != nil {
 		return ctx.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
@@ -41,9 +40,11 @@ func (n *nisitQuestionHandler) AssignComment(ctx *fiber.Ctx) error {
 		})
 	}
 
-	err = n.service.AssignComment(ctx.Context(), nisit_id, question_id, req.Comment)
+	err = n.service.AssignCommentAndScore(ctx.Context(), nisit_id, question_id, req.Comment, req.Score)
 	switch err {
 	case exceptions.ErrNoQuestionFoundInThisNisit:
+	case exceptions.ErrInputInvalid:
+	case exceptions.ErrFieldRequired:
 		return ctx.Status(fiber.StatusBadRequest).JSON(fiber.Map{
 			"message": err.Error(),
 		})
@@ -54,6 +55,8 @@ func (n *nisitQuestionHandler) AssignComment(ctx *fiber.Ctx) error {
 			"message": err.Error(),
 		})
 	}
+
+	return ctx.SendStatus(fiber.StatusInternalServerError)
 }
 
 // AssignQuestion implements NisitQuestionHandler.
@@ -83,37 +86,6 @@ func (n *nisitQuestionHandler) AssignQuestion(ctx *fiber.Ctx) error {
 
 	return ctx.SendStatus(fiber.StatusInternalServerError)
 
-}
-
-// AssignScore implements NisitQuestionHandler.
-func (n *nisitQuestionHandler) AssignScore(ctx *fiber.Ctx) error {
-	nisit_id := ctx.Params("nisit_id")
-	question_id := ctx.Params("question_id")
-	if nisit_id == "" || question_id == "" {
-		return ctx.SendStatus(fiber.StatusBadRequest)
-	}
-
-	var req requests.NisitQuestionScoreRequest
-	err := ctx.BodyParser(&req)
-	if err != nil {
-		return ctx.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
-			"message": err.Error(),
-		})
-	}
-
-	err = n.service.AssignScore(ctx.Context(), nisit_id, question_id, req.Score)
-	switch err {
-	case exceptions.ErrNoQuestionFoundInThisNisit:
-		return ctx.Status(fiber.StatusBadRequest).JSON(fiber.Map{
-			"message": err.Error(),
-		})
-	case nil:
-		return ctx.SendStatus(fiber.StatusOK)
-	default:
-		return ctx.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
-			"message": err.Error(),
-		})
-	}
 }
 
 // GetQuestionsByNisitId implements NisitQuestionHandler.

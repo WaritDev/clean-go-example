@@ -9,8 +9,7 @@ import (
 type NisitQuestionRepository interface {
 	AddQuestionToNisit(ctx context.Context, nisitId string, questionId string) error
 	RemoveQuestionFromNisit(ctx context.Context, nisitId string, questionId string) error
-	GiveScoreToNisit(ctx context.Context, nisitId string, questionId string, score int) error
-	GiveCommentToNisit(ctx context.Context, nisitId string, questionId string, comment string) error
+	GiveCommentAnsScoreToNisit(ctx context.Context, nisitId string, questionId string, comment string, score int) error
 	GetQuestionsByNisitId(ctx context.Context, nisitId string) ([]responses.NisitQuestionResponse, error)
 	CheckExistingNisitQuestion(ctx context.Context, nisitId string, questionId string) (bool, error)
 }
