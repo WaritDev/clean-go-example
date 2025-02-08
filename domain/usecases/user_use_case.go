@@ -2,6 +2,9 @@ package usecases
 
 import (
 	"context"
+	"database/sql"
+	"errors"
+
 	"github.com/cnc-csku/recruiting-web-backend/configs"
 	"github.com/cnc-csku/recruiting-web-backend/domain/exceptions"
 	"github.com/cnc-csku/recruiting-web-backend/domain/models"
@@ -28,7 +31,7 @@ func NewUserService(userRepo repositories.UserRepository, config *configs.Config
 func (u *userService) Register(ctx context.Context, req *requests.UserRegisterRequest) (*models.User, error) {
 	// Find user by email
 	user, err := u.userRepo.FindByEmail(ctx, req.Email)
-	if err != nil {
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return nil, err
 	}
 

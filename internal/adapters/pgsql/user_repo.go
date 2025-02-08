@@ -33,7 +33,7 @@ func (u *UserMySQLRepository) Create(ctx context.Context, req *requests.UserRegi
 	row := u.db.QueryRowContext(ctx, queryStr, id.String(), req.Email, req.Name, req.Picture)
 
 	var r models.User
-	err = row.Scan(r.ID, &r.Email, &r.Name, &r.Picture, &r.Role, &r.CreatedAt, &r.UpdatedAt)
+	err = row.Scan(&r.ID, &r.Email, &r.Name, &r.Picture, &r.Role, &r.CreatedAt, &r.UpdatedAt)
 
 	return &r, err
 }
