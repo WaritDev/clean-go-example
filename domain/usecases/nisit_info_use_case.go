@@ -12,7 +12,7 @@ import (
 )
 
 type NisitInfoUseCase interface {
-	Create(ctx context.Context, req *requests.NisitInfoCreateRequest) error
+	Create(ctx context.Context, req *requests.NisitInfoCreateRequest, userId string) error
 	Edit(ctx context.Context, req *requests.NisitInfoEditRequest, id uuid.UUID) error
 	GetNisitInfoById(ctx context.Context, id string) (*responses.NisitInfoResponse, error)
 	GetNisitInfos(ctx context.Context, filter *requests.NisitInfosFilter) ([]responses.NisitInfoWithYearResponse, error)
@@ -30,7 +30,7 @@ func NewNisitInfoService(nisitInfoRepo repositories.NisitInfoRepository, applica
 	}
 }
 
-func (n *nisitInfoService) Create(ctx context.Context, req *requests.NisitInfoCreateRequest) error {
+func (n *nisitInfoService) Create(ctx context.Context, req *requests.NisitInfoCreateRequest, userId string) error {
 	// Create Application Info First
 	id, err := n.applicationInfoRepo.Create(ctx, req)
 	if err != nil {
@@ -38,7 +38,7 @@ func (n *nisitInfoService) Create(ctx context.Context, req *requests.NisitInfoCr
 	}
 
 	// Create Nisit Info
-	return n.nisitInfoRepo.Create(ctx, req, id)
+	return n.nisitInfoRepo.Create(ctx, req, userId, id)
 }
 
 func (n *nisitInfoService) Edit(ctx context.Context, req *requests.NisitInfoEditRequest, id uuid.UUID) error {

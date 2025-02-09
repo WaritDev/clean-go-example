@@ -59,7 +59,9 @@ func (a authHandler) GoogleSignIn(c *fiber.Ctx) error {
 	url := a.service.GoogleSignIn()
 
 	if url == "" {
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{})
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"message": "Google signIn failed",
+		})
 	}
 
 	return c.Status(fiber.StatusOK).Redirect(url)

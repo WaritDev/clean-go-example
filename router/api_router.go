@@ -5,7 +5,6 @@ import (
 	"github.com/cnc-csku/recruiting-web-backend/internal/adapters/rest"
 	"github.com/cnc-csku/recruiting-web-backend/middlewares"
 
-	// "github.com/cnc-csku/recruiting-web-backend/middlewares"
 	"github.com/gofiber/fiber/v2"
 )
 

@@ -1,0 +1,2 @@
+ALTER TABLE nisit_infos
+ALTER COLUMN user_id SET NOT NULL;

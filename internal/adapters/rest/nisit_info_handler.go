@@ -41,8 +41,10 @@ func (n *nisitInfoHandler) Create(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusBadRequest).JSON(err)
 	}
 
+	currUserId := utils.GetUserIDFromJWT(c)
+
 	// Create Nisit Info
-	if err := n.service.Create(c.Context(), req); err != nil {
+	if err := n.service.Create(c.Context(), req, currUserId); err != nil {
 		switch err {
 		default:
 			return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{

@@ -3,7 +3,6 @@ package pgsql
 import (
 	"context"
 	"database/sql"
-	"fmt"
 	"time"
 
 	"github.com/cnc-csku/recruiting-web-backend/domain/models"
@@ -24,15 +23,14 @@ func NewNisitInfoPostgreSQLRepository(db *sqlx.DB) repositories.NisitInfoReposit
 	}
 }
 
-func (n *NisitInfoPostgreSQLRepository) Create(ctx context.Context, req *requests.NisitInfoCreateRequest, appInfoId uuid.UUID) error {
+func (n *NisitInfoPostgreSQLRepository) Create(ctx context.Context, req *requests.NisitInfoCreateRequest, userId string, appInfoId uuid.UUID) error {
 	// Generate UUID
 	id, err := uuid.NewV7()
 	if err != nil {
 		return err
 	}
-	fmt.Println("appInfoId ", appInfoId)
 
-	_, err = n.db.ExecContext(ctx, "INSERT INTO public.nisit_infos (id, user_id, nisit_id, name, lastname, nickname, type_of_dpm, social_contact, phone_number, current_living, image_url, app_info_id, created_at, updated_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14);", id.String(), nil, req.NisitId, req.Name, req.Lastname, req.Nickname, req.TypeOfDpm, req.SocialContact, req.PhoneNumber, req.CurrentLiving, req.ImageURL, appInfoId, time.Now(), time.Now())
+	_, err = n.db.ExecContext(ctx, "INSERT INTO public.nisit_infos (id, user_id, nisit_id, name, lastname, nickname, type_of_dpm, social_contact, phone_number, current_living, image_url, app_info_id, created_at, updated_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14);", id.String(), userId, req.NisitId, req.Name, req.Lastname, req.Nickname, req.TypeOfDpm, req.SocialContact, req.PhoneNumber, req.CurrentLiving, req.ImageURL, appInfoId, time.Now(), time.Now())
 
 	return err
 }

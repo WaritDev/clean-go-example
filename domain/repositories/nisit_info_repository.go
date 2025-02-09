@@ -10,7 +10,7 @@ import (
 )
 
 type NisitInfoRepository interface {
-	Create(ctx context.Context, req *requests.NisitInfoCreateRequest, appInfoId uuid.UUID) error
+	Create(ctx context.Context, req *requests.NisitInfoCreateRequest, userId string, appInfoId uuid.UUID) error
 	Update(ctx context.Context, req *requests.NisitInfoEditRequest, id uuid.UUID) error
 	FindNisitInfoById(ctx context.Context, id string) (*models.NisitInfo, error)
 	GetNisitInfos(ctx context.Context, filter *requests.NisitInfosFilter) ([]responses.NisitInfoWithYearResponse, error)
