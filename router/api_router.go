@@ -30,7 +30,7 @@ func RegisterApiRouter(app *fiber.App, handler *rest.Handler, cfg *configs.Confi
 
 	app.Get("/nisit/:ID", handler.NisitInfo.FindNisitInfoById)
 	app.Put("/nisit/:ID", handler.NisitInfo.Edit)
-	app.Get("/nisit/", handler.NisitInfo.GetNisits)
+	app.Post("/nisit/", handler.NisitInfo.GetNisits)
 
 	// api.Use(middlewares.JwtMiddleware(cfg.JWTSecret))
 	// api.Use(middlewares.RbacMiddleware())
