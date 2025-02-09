@@ -102,14 +102,22 @@ func (n *NisitInfoPostgreSQLRepository) GetNisitInfos(ctx context.Context, filte
 	`
 
 	var args []interface{}
+	isFirst := true
 	if filter != nil {
 		conditions := []string{}
 		if filter.Keyword != "" {
+			isFirst = false
 			conditions = append(conditions, "(nisit_infos.name ILIKE $1 OR nisit_infos.lastname ILIKE $1 OR nisit_infos.nickname ILIKE $1)")
 			args = append(args, "%"+filter.Keyword+"%")
 		}
 		if filter.Year != 0 {
-			conditions = append(conditions, "application_infos.nisit_year_participated = $2")
+			var first string
+			if isFirst {
+				first = "$1"
+			} else {
+				first = "$2"
+			}
+			conditions = append(conditions, "application_infos.nisit_year_participated = " + first)
 			args = append(args, filter.Year)
 		}
 		if len(conditions) > 0 {
