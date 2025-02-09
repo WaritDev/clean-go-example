@@ -35,7 +35,12 @@ func InitialHandler(db *sqlx.DB, cfg *configs.Config) *rest.Handler {
 	nisitQuestionRepo := pgsql.NewNisitQuestionSQLRepository(db)
 	nisitQuestionService := usecases.NewNisitQuestionServide(nisitQuestionRepo , questionRepo , nisitInfoRepo)
 	nisitQuestionHandler := rest.NewNisitQuestionHandler(nisitQuestionService)
-	handler := rest.ProvideHandler(userHandler, authHandler, questionHandler, applicationInfoHandler, nisitInfoHandler, interviewHandler , nisitQuestionHandler)
+
+	scheduleRepo := pgsql.NewSchedulePGSQLRepository(db)
+	scheduleService := usecases.NewScheduleService(scheduleRepo)
+	scheduleHandler := rest.NewScheduleHandler(scheduleService)
+
+	handler := rest.ProvideHandler(userHandler, authHandler, questionHandler, applicationInfoHandler, nisitInfoHandler, interviewHandler, scheduleHandler, nisitQuestionHandler)
 
 	return handler
 }

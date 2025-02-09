@@ -31,8 +31,10 @@ func RegisterApiRouter(app *fiber.App, handler *rest.Handler, cfg *configs.Confi
 	app.Put("/nisit/:ID", handler.NisitInfo.Edit)
 	app.Post("/nisit/", handler.NisitInfo.GetNisits)
 
-	// api.Use(middlewares.JwtMiddleware(cfg.JWTSecret))
-	// api.Use(middlewares.RbacMiddleware())
+	app.Get("/countdown", handler.Schedule.GetCurrent)
+
+	api.Use(middlewares.JwtMiddleware(cfg.JWTSecret))
+	api.Use(middlewares.RbacMiddleware())
 
 	api.Get("/interview", handler.Interview.GetAll)
 	api.Patch("/interview/reserve/:ID", handler.Interview.ReserveOne)
@@ -45,6 +47,10 @@ func adminApiRouter(app *fiber.App, handler *rest.Handler) {
 
 	// Interview
 	api.Post("/interview", handler.Interview.Create)
+
+	// Schedule
+	api.Post("/schedule/create", handler.Schedule.CreateSchedule)
+	api.Patch("/schedule/:ID", handler.Schedule.BeginSchedule)
 }
 
 func QuestionApiRouter(app *fiber.App, handler *rest.Handler) {

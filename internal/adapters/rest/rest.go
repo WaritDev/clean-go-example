@@ -7,6 +7,7 @@ type Handler struct {
 	ApplicationInfo ApplicationInfoHandler
 	NisitInfo       NisitInfoHandler
 	Interview       InterviewHandler
+	Schedule        ScheduleHandler
 	NisitQuestion   NisitQuestionHandler
 }
 
@@ -17,6 +18,7 @@ func ProvideHandler(
 	applicationInfo ApplicationInfoHandler,
 	nisitInfoHandler NisitInfoHandler,
 	interviewHandler InterviewHandler,
+	scheduleHandler ScheduleHandler,
 	nisitQuestionHandler NisitQuestionHandler,
 ) *Handler {
 	return &Handler{
@@ -27,5 +29,6 @@ func ProvideHandler(
 		NisitInfo:       nisitInfoHandler,
 		Interview:       interviewHandler,
 		NisitQuestion:   nisitQuestionHandler,
+		Schedule:        scheduleHandler,
 	}
 }
