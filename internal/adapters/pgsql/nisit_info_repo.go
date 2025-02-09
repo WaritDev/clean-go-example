@@ -9,6 +9,7 @@ import (
 	"github.com/cnc-csku/recruiting-web-backend/domain/models"
 	"github.com/cnc-csku/recruiting-web-backend/domain/repositories"
 	"github.com/cnc-csku/recruiting-web-backend/domain/requests"
+	"github.com/cnc-csku/recruiting-web-backend/domain/responses"
 	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"
 )
@@ -19,25 +20,25 @@ type NisitInfoPostgreSQLRepository struct {
 
 func NewNisitInfoPostgreSQLRepository(db *sqlx.DB) repositories.NisitInfoRepository {
 	return &NisitInfoPostgreSQLRepository{
-		db : db,
+		db: db,
 	}
 }
 
 func (n *NisitInfoPostgreSQLRepository) Create(ctx context.Context, req *requests.NisitInfoCreateRequest, appInfoId uuid.UUID) error {
 	// Generate UUID
-	id, err := uuid.NewV7();
+	id, err := uuid.NewV7()
 	if err != nil {
 		return err
 	}
-	fmt.Println("appInfoId ", appInfoId);
+	fmt.Println("appInfoId ", appInfoId)
 
-	_, err = n.db.ExecContext(ctx, "INSERT INTO public.nisit_infos (id, user_id, nisit_id, name, lastname, nickname, type_of_dpm, social_contact, phone_number, current_living, image_url, app_info_id, created_at, updated_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14);", id.String(), nil, req.NisitId, req.Name, req.Lastname, req.Nickname, req.TypeOfDpm, req.SocialContact, req.PhoneNumber, req.CurrentLiving, req.ImageURL, appInfoId, time.Now(), time.Now());
+	_, err = n.db.ExecContext(ctx, "INSERT INTO public.nisit_infos (id, user_id, nisit_id, name, lastname, nickname, type_of_dpm, social_contact, phone_number, current_living, image_url, app_info_id, created_at, updated_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14);", id.String(), nil, req.NisitId, req.Name, req.Lastname, req.Nickname, req.TypeOfDpm, req.SocialContact, req.PhoneNumber, req.CurrentLiving, req.ImageURL, appInfoId, time.Now(), time.Now())
 
 	return err
 }
 
 func (n *NisitInfoPostgreSQLRepository) Update(ctx context.Context, req *requests.NisitInfoEditRequest, id uuid.UUID) error {
-    query := `
+	query := `
     UPDATE public.nisit_infos
 	SET 
 		nisit_id = COALESCE($2, nisit_id),
@@ -68,9 +69,8 @@ func (n *NisitInfoPostgreSQLRepository) Update(ctx context.Context, req *request
 		time.Now(),
 	)
 
-    return err
+	return err
 }
-
 
 func (n *NisitInfoPostgreSQLRepository) FindNisitInfoById(ctx context.Context, id string) (*models.NisitInfo, error) {
 	var nisitInfo models.NisitInfo
@@ -79,10 +79,62 @@ func (n *NisitInfoPostgreSQLRepository) FindNisitInfoById(ctx context.Context, i
 	if err == sql.ErrNoRows {
 		return nil, nil
 	}
-	
+
 	if err != nil {
 		return nil, err
 	}
 
 	return &nisitInfo, nil
+}
+
+// GetNisitInfos implements repositories.NisitInfoRepository.
+func (n *NisitInfoPostgreSQLRepository) GetNisitInfos(ctx context.Context, filter *requests.NisitInfosFilter) ([]responses.NisitInfoWithYearResponse, error) {
+	query := `
+		SELECT 
+			nisit_infos.*, 
+			application_infos.nisit_year_participated
+		FROM 
+			nisit_infos
+		JOIN 
+			application_infos 
+		ON 
+			nisit_infos.app_info_id = application_infos.id
+	`
+
+	var args []interface{}
+	if filter != nil {
+		conditions := []string{}
+		if filter.Keyword != "" {
+			conditions = append(conditions, "(nisit_infos.name ILIKE $1 OR nisit_infos.lastname ILIKE $1 OR nisit_infos.nickname ILIKE $1)")
+			args = append(args, "%"+filter.Keyword+"%")
+		}
+		if filter.Year != 0 {
+			conditions = append(conditions, "application_infos.nisit_year_participated = $2")
+			args = append(args, filter.Year)
+		}
+		if len(conditions) > 0 {
+			query += " WHERE " + conditions[0]
+			for i := 1; i < len(conditions); i++ {
+				query += " AND " + conditions[i]
+			}
+		}
+	}
+
+	rows, err := n.db.QueryContext(ctx, query, args...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var res []responses.NisitInfoWithYearResponse
+	for rows.Next() {
+		var row responses.NisitInfoWithYearResponse
+		err := rows.Scan(&row)
+		if err != nil {
+			return nil, err
+		}
+		res = append(res, row)
+	}
+
+	return res, nil
 }

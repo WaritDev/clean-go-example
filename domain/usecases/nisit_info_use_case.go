@@ -2,6 +2,7 @@ package usecases
 
 import (
 	"context"
+
 	"github.com/google/uuid"
 
 	"github.com/cnc-csku/recruiting-web-backend/domain/exceptions"
@@ -14,6 +15,7 @@ type NisitInfoUseCase interface {
 	Create(ctx context.Context, req *requests.NisitInfoCreateRequest) error
 	Edit(ctx context.Context, req *requests.NisitInfoEditRequest, id uuid.UUID) error
 	GetNisitInfoById(ctx context.Context, id string) (*responses.NisitInfoResponse, error)
+	GetNisitInfos(ctx context.Context, filter *requests.NisitInfosFilter) ([]responses.NisitInfoWithYearResponse, error)
 }
 
 type nisitInfoService struct {
@@ -70,4 +72,13 @@ func (n *nisitInfoService) GetNisitInfoById(ctx context.Context, id string) (*re
 		CreatedAt:         nisitInfo.CreatedAt,
 		UpdatedAt:         nisitInfo.UpdatedAt,
 	}, nil
+}
+
+func (n *nisitInfoService) GetNisitInfos(ctx context.Context, filter *requests.NisitInfosFilter) ([]responses.NisitInfoWithYearResponse, error) {
+	res, err := n.nisitInfoRepo.GetNisitInfos(ctx, filter)
+	if err != nil {
+		return nil, err
+	}
+
+	return res, nil
 }

@@ -1,6 +1,8 @@
 package rest
 
 import (
+	"log"
+
 	"github.com/cnc-csku/recruiting-web-backend/domain/exceptions"
 	"github.com/cnc-csku/recruiting-web-backend/domain/requests"
 	"github.com/cnc-csku/recruiting-web-backend/domain/usecases"
@@ -13,6 +15,7 @@ type NisitInfoHandler interface {
 	Create(c *fiber.Ctx) error
 	Edit(c *fiber.Ctx) error
 	FindNisitInfoById(c *fiber.Ctx) error
+	GetNisits(c *fiber.Ctx) error
 }
 
 type nisitInfoHandler struct {
@@ -113,4 +116,24 @@ func (n *nisitInfoHandler) Edit(c *fiber.Ctx) error {
 	}
 
 	return c.SendStatus(fiber.StatusOK)
+}
+
+// GetNisits implements NisitInfoHandler.
+func (n *nisitInfoHandler) GetNisits(c *fiber.Ctx) error {
+	var req *requests.NisitInfosFilter
+	err := c.BodyParser(&req)
+	if err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"message": err.Error(),
+		})
+	}
+	res, err := n.service.GetNisitInfos(c.Context(), req)
+	if err != nil {
+		log.Fatal(err)
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"message": err.Error(),
+		})
+	}
+
+	return c.Status(fiber.StatusOK).JSON(res)
 }
