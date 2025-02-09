@@ -129,7 +129,23 @@ func (n *NisitInfoPostgreSQLRepository) GetNisitInfos(ctx context.Context, filte
 	var res []responses.NisitInfoWithYearResponse
 	for rows.Next() {
 		var row responses.NisitInfoWithYearResponse
-		err := rows.Scan(&row)
+		err := rows.Scan(
+			&row.ID,
+			&row.UserId,
+			&row.NisitId,
+			&row.Name,
+			&row.Lastname,
+			&row.Nickname,
+			&row.TypeOfDpm,
+			&row.SocialContact,
+			&row.PhoneNumber,
+			&row.CurrentLiving,
+			&row.ImageURL,
+			&row.ApplicationInfoId,
+			&row.CreatedAt,
+			&row.UpdatedAt,
+			&row.Year,
+		)
 		if err != nil {
 			return nil, err
 		}
