@@ -24,7 +24,6 @@ func RegisterApiRouter(app *fiber.App, handler *rest.Handler, cfg *configs.Confi
 	gAuth.Get("/", handler.Auth.GoogleSignIn)
 	gAuth.Get("/callback", handler.Auth.Callback)
 
-	app.Post("/app", handler.NisitInfo.Create)
 	app.Get("/app/:ID", handler.ApplicationInfo.FindByApplicationInfoId)
 
 	app.Get("/nisit/:ID", handler.NisitInfo.FindNisitInfoById)
@@ -35,6 +34,8 @@ func RegisterApiRouter(app *fiber.App, handler *rest.Handler, cfg *configs.Confi
 
 	api.Use(middlewares.JwtMiddleware(cfg.JWTSecret))
 	api.Use(middlewares.RbacMiddleware())
+
+	app.Post("/app", handler.NisitInfo.Create)
 
 	api.Get("/interview", handler.Interview.GetAll)
 	api.Patch("/interview/reserve/:ID", handler.Interview.ReserveOne)
