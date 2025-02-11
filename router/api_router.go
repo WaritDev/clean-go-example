@@ -32,8 +32,9 @@ func RegisterApiRouter(app *fiber.App, handler *rest.Handler, cfg *configs.Confi
 	api.Use(middlewares.RbacMiddleware())
 
 	app.Post("/app", handler.NisitInfo.Create)
-	app.Get("/nisit" , handler.NisitInfo.GetNisitForm)
-	app.Get("/nisit/id/:ID" , handler.NisitInfo.GetNistiFormById)
+	// get Form data
+	app.Get("/nisit", handler.NisitInfo.GetNisitForm)
+	app.Get("/nisit/id/:ID", handler.NisitInfo.GetNistiFormById)
 
 	api.Get("/interview", handler.Interview.GetAll)
 	api.Patch("/interview/reserve/:ID", handler.Interview.ReserveOne)
@@ -77,5 +78,3 @@ func GoogleAuthRouter(app *fiber.App, handler *rest.Handler) {
 	authGoogle.Post("/", handler.Auth.Login)
 	// api.Get("/callback", handler.Auth.Callback)
 }
-
-

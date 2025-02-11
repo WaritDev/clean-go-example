@@ -34,7 +34,6 @@ func NewAuthService(config *configs.Config, userRepo repositories.UserRepository
 
 func (a *authService) SignIn(ctx context.Context, req *requests.AuthValidation) (*responses.AuthResponse, error) {
 	payload, err := idtoken.Validate(ctx, req.IdToken, a.config.GoogleClientID)
-	log.Debug(payload)
 	if err != nil {
 		return nil, err
 	}
@@ -71,7 +70,6 @@ func (a *authService) SignIn(ctx context.Context, req *requests.AuthValidation) 
 		AccessToken: accessToken,
 	}, nil
 }
-
 
 func (a *authService) genJWTAccessToken(user *models.User) (string, error) {
 	expiration, err := time.ParseDuration(a.config.JWTExpiration)
