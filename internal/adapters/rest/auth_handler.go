@@ -10,8 +10,6 @@ import (
 
 type AuthHandler interface {
 	Login(c *fiber.Ctx) error
-	Callback(c *fiber.Ctx) error
-	GoogleSignIn(c *fiber.Ctx) error
 }
 
 type authHandler struct {
@@ -25,7 +23,7 @@ func NewAuthHandler(service usecases.AuthUseCase) AuthHandler {
 }
 
 func (a authHandler) Login(c *fiber.Ctx) error {
-	var req *requests.AuthLoginRequest
+	var req *requests.AuthValidation
 	if err := c.BodyParser(&req); err != nil {
 		c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
 			"error": err.Error(),
@@ -38,7 +36,7 @@ func (a authHandler) Login(c *fiber.Ctx) error {
 	}
 
 	// Login user
-	user, err := a.service.Login(c.Context(), req)
+	user, err := a.service.SignIn(c.Context(), req)
 	if err != nil {
 		switch err {
 		case exceptions.ErrLoginFailed:
@@ -53,26 +51,4 @@ func (a authHandler) Login(c *fiber.Ctx) error {
 	}
 
 	return c.Status(fiber.StatusOK).JSON(user)
-}
-
-func (a authHandler) GoogleSignIn(c *fiber.Ctx) error {
-	url := a.service.GoogleSignIn()
-
-	if url == "" {
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
-			"message": "Google signIn failed",
-		})
-	}
-
-	return c.Status(fiber.StatusOK).Redirect(url)
-}
-
-func (a authHandler) Callback(c *fiber.Ctx) error {
-	res, err := a.service.GoogleCallback(c)
-	if err != nil {
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
-			"error": err.Error(),
-		})
-	}
-	return c.Status(fiber.StatusOK).JSON(res)
 }

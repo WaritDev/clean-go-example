@@ -17,12 +17,11 @@ func RegisterApiRouter(app *fiber.App, handler *rest.Handler, cfg *configs.Confi
 			"success": true,
 		})
 	})
-
+	authGoogle := app.Group("/auth/google")
+	// api.Get("/", handler.Auth.GoogleSignIn)
+	authGoogle.Post("/", handler.Auth.Login)
+	// api.Get("/callback", handler.Auth.Callback)
 	api.Post("/register", handler.User.Register)
-
-	gAuth := api.Group("/auth/google")
-	gAuth.Get("/", handler.Auth.GoogleSignIn)
-	gAuth.Get("/callback", handler.Auth.Callback)
 
 	app.Get("/app/:ID", handler.ApplicationInfo.FindByApplicationInfoId)
 

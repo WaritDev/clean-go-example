@@ -1,5 +1,4 @@
 package requests
-
-type AuthLoginRequest struct {
-	Email string `json:"email"`
+type AuthValidation struct {
+	IdToken string `json:"id_token"`
 }
