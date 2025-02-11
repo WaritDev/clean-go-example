@@ -16,6 +16,8 @@ type NisitInfoHandler interface {
 	Edit(c *fiber.Ctx) error
 	FindNisitInfoById(c *fiber.Ctx) error
 	GetNisits(c *fiber.Ctx) error
+	GetNisitForm(c *fiber.Ctx) error
+	GetNistiFormById(c *fiber.Ctx) error
 }
 
 type nisitInfoHandler struct {
@@ -138,4 +140,31 @@ func (n *nisitInfoHandler) GetNisits(c *fiber.Ctx) error {
 	}
 
 	return c.Status(fiber.StatusOK).JSON(res)
+}
+
+// GetNisitForm implements NisitInfoHandler.
+func (n *nisitInfoHandler) GetNisitForm(c *fiber.Ctx) error {
+	userId := utils.GetUserIDFromJWT(c)
+	print(userId)
+	form, err := n.service.GetNisitInfosForm(c.Context(), userId)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"message": err.Error(),
+		})
+	}
+
+	return c.Status(fiber.StatusOK).JSON(form)
+}
+
+// GetNistiFormById implements NisitInfoHandler.
+func (n *nisitInfoHandler) GetNistiFormById(c *fiber.Ctx) error {
+	id := c.Params("ID")
+	form, err := n.service.GetNisitInfoFormByNisitUuid(c.Context(), id)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"message": err.Error(),
+		})
+	}
+
+	return c.Status(fiber.StatusOK).JSON(form)
 }

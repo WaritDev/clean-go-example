@@ -34,3 +34,26 @@ type NisitInfoWithYearResponse struct {
 	CreatedAt         string  `json:"createdAt" db:"created_at"`
 	UpdatedAt         string  `json:"updatedAt" db:"updated_at"`
 }
+
+type NisitInfoFormResponse struct {
+	ID                    string  `json:"id" db:"id"`
+	NisitId               string  `json:"nisitId" db:"nisit_id"`
+	Name                  string  `json:"name" db:"name"`
+	Lastname              string  `json:"lastname" db:"lastname"`
+	Nickname              string  `json:"nickname" db:"nickname"`
+	TypeOfDpm             string  `json:"typeOfDpm" db:"type_of_dpm"`
+	PhoneNumber           string  `json:"phoneNumber" db:"phone_number"`
+	CurrentLiving         string  `json:"currentLiving" db:"current_living"`
+	ImageURL              string  `json:"imageUrl" db:"image_url"`
+	Grade                 float64 `json:"grade" db:"grade"`
+	Expected              string  `json:"expected" db:"expected"`
+	WhyCnc                string  `json:"whyCnc" db:"why_cnc"`
+	MBTI                  string  `json:"mbti" db:"mbti"`
+	Clubs                 string  `json:"clubs" db:"clubs"`
+	Tools                 string  `json:"tools" db:"tools"`
+	Projects              string  `json:"projects" db:"projects"`
+	Interests             string  `json:"interests" db:"interests"`
+	Hobbies               string  `json:"hobbies" db:"hobbies"`
+	NisitYearParticipated int     `json:"nisitYearParticipated" db:"nisit_year_participated"`
+	TranscriptURL         string  `json:"transcriptUrl" db:"transcript_url"`
+}

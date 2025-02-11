@@ -9,6 +9,7 @@ import (
 	"github.com/cnc-csku/recruiting-web-backend/domain/repositories"
 	"github.com/cnc-csku/recruiting-web-backend/domain/requests"
 	"github.com/cnc-csku/recruiting-web-backend/domain/responses"
+	"github.com/gofiber/fiber/v2/log"
 	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"
 )
@@ -115,7 +116,7 @@ func (n *NisitInfoPostgreSQLRepository) GetNisitInfos(ctx context.Context, filte
 			} else {
 				first = "$2"
 			}
-			conditions = append(conditions, "application_infos.nisit_year_participated = " + first)
+			conditions = append(conditions, "application_infos.nisit_year_participated = "+first)
 			args = append(args, filter.Year)
 		}
 		if len(conditions) > 0 {
@@ -156,6 +157,96 @@ func (n *NisitInfoPostgreSQLRepository) GetNisitInfos(ctx context.Context, filte
 			return nil, err
 		}
 		res = append(res, row)
+	}
+
+	return res, nil
+}
+
+// GetNisitForm implements repositories.NisitInfoRepository.
+func (n *NisitInfoPostgreSQLRepository) GetNisitForm(ctx context.Context, userId string) (*responses.NisitInfoFormResponse, error) {
+	query := `
+		SELECT 
+			n.id,
+			n.nisit_id,
+			n.name,
+			n.lastname,
+			n.nickname,
+			n.type_of_dpm,
+			n.phone_number,
+			n.current_living,
+			n.image_url,
+			a.grade,
+			a.expected,
+			a.why_cnc,
+			a.mbti,
+			a.clubs,
+			a.tools,
+			a.projects,
+			a.interests,
+			a.hobbies,
+			a.nisit_year_participated,
+			a.transcript_url
+		FROM 
+			nisit_infos n
+		JOIN 
+			application_infos a ON n.app_info_id = a.id
+		WHERE 
+			n.user_id = $1
+	`
+	res := &responses.NisitInfoFormResponse{}
+	err := n.db.GetContext(ctx, res, query, userId)
+	if err == sql.ErrNoRows {
+		return nil, nil
+	}
+
+	if err != nil {
+		return nil, err
+	}
+
+	return res, nil
+
+}
+
+// GetNisitFormByNisitUuid implements repositories.NisitInfoRepository.
+func (n *NisitInfoPostgreSQLRepository) GetNisitFormByNisitUuid(ctx context.Context, id string) (*responses.NisitInfoFormResponse, error) {
+	query := `
+		SELECT 
+			n.id,
+			n.nisit_id,
+			n.name,
+			n.lastname,
+			n.nickname,
+			n.type_of_dpm,
+			n.phone_number,
+			n.current_living,
+			n.image_url,
+			a.grade,
+			a.expected,
+			a.why_cnc,
+			a.mbti,
+			a.clubs,
+			a.tools,
+			a.projects,
+			a.interests,
+			a.hobbies,
+			a.nisit_year_participated,
+			a.transcript_url
+		FROM 
+			nisit_infos n
+		JOIN 
+			application_infos a ON n.app_info_id = a.id
+		WHERE 
+			n.id = $1
+	`
+	log.Debugf("id = %s", id)
+	res := &responses.NisitInfoFormResponse{}
+	err := n.db.GetContext(ctx, res, query, id)
+	if err == sql.ErrNoRows {
+		return nil, nil
+	}
+
+	if err != nil {
+		return nil, err
 	}
 
 	return res, nil

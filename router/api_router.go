@@ -17,10 +17,7 @@ func RegisterApiRouter(app *fiber.App, handler *rest.Handler, cfg *configs.Confi
 			"success": true,
 		})
 	})
-	authGoogle := app.Group("/auth/google")
-	// api.Get("/", handler.Auth.GoogleSignIn)
-	authGoogle.Post("/", handler.Auth.Login)
-	// api.Get("/callback", handler.Auth.Callback)
+
 	api.Post("/register", handler.User.Register)
 
 	app.Get("/app/:ID", handler.ApplicationInfo.FindByApplicationInfoId)
@@ -35,6 +32,8 @@ func RegisterApiRouter(app *fiber.App, handler *rest.Handler, cfg *configs.Confi
 	api.Use(middlewares.RbacMiddleware())
 
 	app.Post("/app", handler.NisitInfo.Create)
+	app.Get("/nisit" , handler.NisitInfo.GetNisitForm)
+	app.Get("/nisit/id/:ID" , handler.NisitInfo.GetNistiFormById)
 
 	api.Get("/interview", handler.Interview.GetAll)
 	api.Patch("/interview/reserve/:ID", handler.Interview.ReserveOne)
@@ -71,3 +70,12 @@ func NisitQuestionRouter(app *fiber.App, handler *rest.Handler) {
 	api.Delete("/:nisit_id/:question_id", handler.NisitQuestion.UnAssignQuestion)
 	api.Put("/comment-score/:nisit_id/:question_id", handler.NisitQuestion.AssignCommentAndScore)
 }
+
+func GoogleAuthRouter(app *fiber.App, handler *rest.Handler) {
+	authGoogle := app.Group("/auth/google")
+	// api.Get("/", handler.Auth.GoogleSignIn)
+	authGoogle.Post("/", handler.Auth.Login)
+	// api.Get("/callback", handler.Auth.Callback)
+}
+
+

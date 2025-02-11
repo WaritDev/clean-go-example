@@ -45,6 +45,7 @@ func main() {
 	google_auth.InitGoogleAuth(cfg)
 
 	_handler := handler.InitialHandler(db, cfg)
+	router.GoogleAuthRouter(app, _handler)
 	router.RegisterApiRouter(app, _handler, cfg)
 	router.QuestionApiRouter(app, _handler)
 	router.NisitQuestionRouter(app, _handler)

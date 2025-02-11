@@ -16,6 +16,8 @@ type NisitInfoUseCase interface {
 	Edit(ctx context.Context, req *requests.NisitInfoEditRequest, id uuid.UUID) error
 	GetNisitInfoById(ctx context.Context, id string) (*responses.NisitInfoResponse, error)
 	GetNisitInfos(ctx context.Context, filter *requests.NisitInfosFilter) ([]responses.NisitInfoWithYearResponse, error)
+	GetNisitInfosForm(ctx context.Context, userId string) (*responses.NisitInfoFormResponse, error)
+	GetNisitInfoFormByNisitUuid(ctx context.Context, id string) (*responses.NisitInfoFormResponse, error)
 }
 
 type nisitInfoService struct {
@@ -81,4 +83,22 @@ func (n *nisitInfoService) GetNisitInfos(ctx context.Context, filter *requests.N
 	}
 
 	return res, nil
+}
+
+// GetNisitInfosForm implements NisitInfoUseCase.
+func (n *nisitInfoService) GetNisitInfosForm(ctx context.Context, userId string) (*responses.NisitInfoFormResponse, error) {
+	if userId == "" {
+		return nil, exceptions.ErrFieldRequired
+	}
+
+	return n.nisitInfoRepo.GetNisitForm(ctx, userId)
+}
+
+// GetNisitInfoFormByNisitUuid implements NisitInfoUseCase.
+func (n *nisitInfoService) GetNisitInfoFormByNisitUuid(ctx context.Context, id string) (*responses.NisitInfoFormResponse, error) {
+	if id == "" {
+		return nil, exceptions.ErrFieldRequired
+	}
+
+	return n.nisitInfoRepo.GetNisitFormByNisitUuid(ctx, id)
 }
