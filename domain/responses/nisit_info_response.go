@@ -46,7 +46,7 @@ type NisitInfoFormResponse struct {
 	CurrentLiving         string  `json:"currentLiving" db:"current_living"`
 	ImageURL              string  `json:"imageUrl" db:"image_url"`
 	Grade                 float64 `json:"grade" db:"grade"`
-	SocialContact         string  `json:"socialContact" db:"social_contact""`
+	SocialContact         string  `json:"socialContact" db:"social_contact"`
 	Expected              string  `json:"expected" db:"expected"`
 	WhyCnc                string  `json:"whyCnc" db:"why_cnc"`
 	MBTI                  string  `json:"mbti" db:"mbti"`
