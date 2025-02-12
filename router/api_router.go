@@ -23,7 +23,7 @@ func RegisterApiRouter(app *fiber.App, handler *rest.Handler, cfg *configs.Confi
 	app.Get("/app/:ID", handler.ApplicationInfo.FindByApplicationInfoId)
 
 	app.Get("/nisit/:ID", handler.NisitInfo.FindNisitInfoById)
-	app.Put("/nisit/:ID", handler.NisitInfo.Edit)
+	app.Put("/nisit/", handler.NisitInfo.Edit)
 	app.Post("/nisit/", handler.NisitInfo.GetNisits)
 
 	app.Get("/countdown", handler.Schedule.GetCurrent)

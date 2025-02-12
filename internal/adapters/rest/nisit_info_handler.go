@@ -59,15 +59,14 @@ func (n *nisitInfoHandler) Create(c *fiber.Ctx) error {
 }
 
 func (n *nisitInfoHandler) FindNisitInfoById(c *fiber.Ctx) error {
-	var id uuid.UUID
-	if err := id.Scan(c.Params("ID")); err != nil {
-		c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
-			"error": err.Error(),
+	id := utils.GetUserIDFromJWT(c)
+	if id == "" {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"message": "id not found",
 		})
 	}
-
 	req := &requests.NisitInfoFindRequest{
-		NisitInfoID: id.String(),
+		NisitInfoID: id,
 	}
 	// Validate request
 	if err := utils.ValidateStruct(req); err != nil {
