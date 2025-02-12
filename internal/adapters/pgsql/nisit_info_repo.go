@@ -78,17 +78,17 @@ func (n *NisitInfoPostgreSQLRepository) Update(ctx context.Context, req *request
 	query = `
       UPDATE application_infos
       SET 
-          grade = $1,
-          expected = $2,
-          why_cnc = $3,
-          mbti = $4,
-          clubs = $5,
-          tools = $6,
-          projects = $7,
-          interests = $8,
-          hobbies = $9,
-          nisit_year_participated = $10,
-          transcript_url = $11,
+          grade = COALESCE($1 , grade),
+          expected = COALESCE($2 , expected),
+          why_cnc = COALESCE($3 , why_cnc),
+          mbti = COALESCE($4 , mbti),
+          clubs = COALESCE($5 , clubs),
+          tools = COALESCE($6 , tools),
+          projects = COALESCE($7 , projects),
+          interests = COALESCE($8 , interests),
+          hobbies = COALESCE($9 , hobbies),
+          nisit_year_participated = COALESCE($10 , nisit_year_participated),
+          transcript_url = COALESCE($11 , transcript_url),
           updated_at = CURRENT_TIMESTAMP
       WHERE id = $12
     `
