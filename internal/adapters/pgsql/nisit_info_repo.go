@@ -51,7 +51,7 @@ func (n *NisitInfoPostgreSQLRepository) Update(ctx context.Context, req *request
 		current_living = COALESCE($9, current_living),
 		image_url = COALESCE($10, image_url),
 		updated_at = $11
-		WHERE id = $1;
+		WHERE user_id = $1;
 	`
 
 	// Execute the query
