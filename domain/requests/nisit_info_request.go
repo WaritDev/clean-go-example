@@ -19,7 +19,7 @@ type NisitInfoCreateRequest struct {
 	Projects              string  `json:"projects" validate:"required"`
 	Interests             string  `json:"interests" validate:"required"`
 	Hobbies               string  `json:"hobbies" validate:"required"`
-	TranscriptURL         string  `json:"transcript" validate:"required"`
+	TranscriptURL         string  `json:"transcriptUrl" validate:"required"`
 	NisitYearParticipated int     `json:"nisitYearParticipated" validate:"required"`
 }
 
