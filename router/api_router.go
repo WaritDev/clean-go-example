@@ -20,16 +20,16 @@ func RegisterApiRouter(app *fiber.App, handler *rest.Handler, cfg *configs.Confi
 
 	api.Post("/register", handler.User.Register)
 
+	app.Get("/countdown", handler.Schedule.GetCurrent)
+
+	api.Use(middlewares.JwtMiddleware(cfg.JWTSecret))
+	api.Use(middlewares.RbacMiddleware())
+
 	app.Get("/app/:ID", handler.ApplicationInfo.FindByApplicationInfoId)
 
 	app.Get("/nisit/:ID", handler.NisitInfo.FindNisitInfoById)
 	app.Put("/nisit/", handler.NisitInfo.Edit)
 	app.Post("/nisit/", handler.NisitInfo.GetNisits)
-
-	app.Get("/countdown", handler.Schedule.GetCurrent)
-
-	api.Use(middlewares.JwtMiddleware(cfg.JWTSecret))
-	api.Use(middlewares.RbacMiddleware())
 
 	app.Post("/app", handler.NisitInfo.Create)
 	// get Form data

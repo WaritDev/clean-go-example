@@ -150,7 +150,7 @@ func (n *nisitInfoHandler) GetNisits(c *fiber.Ctx) error {
 // GetNisitForm implements NisitInfoHandler.
 func (n *nisitInfoHandler) GetNisitForm(c *fiber.Ctx) error {
 	userId := utils.GetUserIDFromJWT(c)
-	print(userId)
+	// print(userId)
 	form, err := n.service.GetNisitInfosForm(c.Context(), userId)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
