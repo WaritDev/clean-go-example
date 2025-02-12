@@ -40,9 +40,9 @@ type NisitInfoEditRequest struct {
 	Clubs                 string  `json:"clubs" validate:"required"`
 	Tools                 string  `json:"tools" validate:"required"`
 	Projects              string  `json:"projects" validate:"required"`
-	Interests             string  `json:"interest" validate:"required"`
+	Interests             string  `json:"interests" validate:"required"`
 	Hobbies               string  `json:"hobbies" validate:"required"`
-	TranscriptURL         string  `json:"transcript" validate:"required"`
+	TranscriptURL         string  `json:"transcriptUrl" validate:"required"`
 	NisitYearParticipated int     `json:"nisitYearParticipated" validate:"required"`
 }
 
