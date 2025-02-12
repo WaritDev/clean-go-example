@@ -37,7 +37,7 @@ func (n *NisitInfoPostgreSQLRepository) Create(ctx context.Context, req *request
 }
 
 func (n *NisitInfoPostgreSQLRepository) Update(ctx context.Context, req *requests.NisitInfoEditRequest, id uuid.UUID) error {
-	log.Debug(id.String())
+	var appId string
 	query := `
     UPDATE public.nisit_infos
 	SET 
@@ -52,10 +52,12 @@ func (n *NisitInfoPostgreSQLRepository) Update(ctx context.Context, req *request
 		image_url = COALESCE($10, image_url),
 		updated_at = $11
 		WHERE user_id = $1;
+	RETURNING
+		app_info_id
 	`
 
 	// Execute the query
-	_, err := n.db.ExecContext(ctx, query,
+	err := n.db.QueryRowContext(ctx, query,
 		id.String(),
 		req.NisitId,
 		req.Name,
@@ -67,9 +69,47 @@ func (n *NisitInfoPostgreSQLRepository) Update(ctx context.Context, req *request
 		req.CurrentLiving,
 		req.ImageURL,
 		time.Now(),
+	).Scan(&appId)
+
+	if err != nil {
+		return err
+	}
+
+	query = `
+      UPDATE application_infos
+      SET 
+          grade = $1,
+          expected = $2,
+          why_cnc = $3,
+          mbti = $4,
+          clubs = $5,
+          tools = $6,
+          projects = $7,
+          interests = $8,
+          hobbies = $9,
+          nisit_year_participated = $10,
+          transcript_url = $11,
+          updated_at = CURRENT_TIMESTAMP
+      WHERE id = $12
+    `
+
+	_, err = n.db.ExecContext(ctx, query,
+		req.Grade,
+		req.Expected,
+		req.WhyCnc,
+		req.MBTI,
+		req.Clubs,
+		req.Tools,
+		req.Projects,
+		req.Interests,
+		req.Hobbies,
+		req.NisitYearParticipated,
+		req.TranscriptURL,
+		appId,
 	)
 
 	return err
+
 }
 
 func (n *NisitInfoPostgreSQLRepository) FindNisitInfoById(ctx context.Context, id string) (*models.NisitInfo, error) {
