@@ -59,14 +59,14 @@ func (n *nisitInfoHandler) Create(c *fiber.Ctx) error {
 }
 
 func (n *nisitInfoHandler) FindNisitInfoById(c *fiber.Ctx) error {
-	id := utils.GetUserIDFromJWT(c)
-	if id == "" {
-		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
-			"message": "id not found",
+	var id uuid.UUID
+	if err := id.Scan(c.Params("ID")); err != nil {
+		c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"error": err.Error(),
 		})
 	}
 	req := &requests.NisitInfoFindRequest{
-		NisitInfoID: id,
+		NisitInfoID: id.String(),
 	}
 	// Validate request
 	if err := utils.ValidateStruct(req); err != nil {
@@ -92,13 +92,19 @@ func (n *nisitInfoHandler) FindNisitInfoById(c *fiber.Ctx) error {
 }
 
 func (n *nisitInfoHandler) Edit(c *fiber.Ctx) error {
-	var id uuid.UUID
-	err := id.Scan(c.Params("ID"))
-	//log.Print(id)
-	if err != nil {
-		return err
+	id := utils.GetUserIDFromJWT(c)
+	if id == "" {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"message": "id not found",
+		})
 	}
-
+	var nisit_uuid uuid.UUID
+	err := nisit_uuid.Scan(id)
+	if err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"error": err.Error(),
+		})
+	}
 	var req *requests.NisitInfoEditRequest
 	if err := c.BodyParser(&req); err != nil {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
@@ -112,7 +118,7 @@ func (n *nisitInfoHandler) Edit(c *fiber.Ctx) error {
 	}
 
 	// Update Nisit Info
-	if err := n.service.Edit(c.Context(), req, id); err != nil {
+	if err := n.service.Edit(c.Context(), req, nisit_uuid); err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
 			"error": err.Error(),
 		})
