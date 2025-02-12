@@ -37,6 +37,7 @@ func (n *NisitInfoPostgreSQLRepository) Create(ctx context.Context, req *request
 }
 
 func (n *NisitInfoPostgreSQLRepository) Update(ctx context.Context, req *requests.NisitInfoEditRequest, id uuid.UUID) error {
+	log.Debug(id.String())
 	query := `
     UPDATE public.nisit_infos
 	SET 
@@ -55,7 +56,7 @@ func (n *NisitInfoPostgreSQLRepository) Update(ctx context.Context, req *request
 
 	// Execute the query
 	_, err := n.db.ExecContext(ctx, query,
-		id,
+		id.String(),
 		req.NisitId,
 		req.Name,
 		req.Lastname,
