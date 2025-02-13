@@ -2,8 +2,10 @@ package pgsql
 
 import (
 	"context"
-	"github.com/cnc-csku/recruiting-web-backend/domain/models"
 	"log"
+
+	"github.com/cnc-csku/recruiting-web-backend/domain/exceptions"
+	"github.com/cnc-csku/recruiting-web-backend/domain/models"
 
 	"github.com/cnc-csku/recruiting-web-backend/domain/repositories"
 	"github.com/google/uuid"
@@ -41,52 +43,37 @@ func (i *InterviewPGSQLRepository) CreateInterview(ctx context.Context, req *mod
 }
 
 func (i *InterviewPGSQLRepository) GetInterviews(ctx context.Context) ([]models.Interview, error) {
-	rows, err := i.db.QueryxContext(ctx, "SELECT * FROM public.interviews")
+	rows, err := i.db.QueryxContext(ctx, "SELECT id , label , start_time , end_time , status , count , max_count , created_at , updated_at FROM public.interviews")
 
 	if err != nil {
 		log.Printf("error: %v\n", err)
 		return nil, err
 	}
 
-	var interviewResponses []models.Interview
+	var interviews []models.Interview
 
 	for rows.Next() {
 		var interview models.Interview
 
-		err := rows.Scan(
-			&interview.ID,
-			&interview.Label,
-			&interview.StartTime,
-			&interview.EndTime,
-			&interview.Status,
-			&interview.CreatedAt,
-			&interview.UpdatedAt,
-		)
+		err := rows.Scan(&interview.ID, &interview.Label, &interview.StartTime, &interview.EndTime, &interview.Status, &interview.Count, &interview.MaxCount, &interview.CreatedAt, &interview.UpdatedAt)
 
 		if err != nil {
 			log.Printf("error: %v\n", err)
 			return nil, err
 		}
+		log.Printf("Scanned interview: %+v", interview)
 
-		interviewResponses = append(interviewResponses, interview)
+		interviews = append(interviews, interview)
 	}
 
-	return interviewResponses, nil
+	return interviews, nil
 }
 
 func (i *InterviewPGSQLRepository) GetInterview(ctx context.Context, id string) (*models.Interview, error) {
-	queryStr := `SELECT * FROM public.interviews WHERE id = $1;`
+	queryStr := `SELECT id , label , start_time , end_time , status , count , max_count , created_at , updated_at   FROM public.interviews WHERE id = $1;`
 	row := i.db.QueryRowContext(ctx, queryStr, id)
 	var interview models.Interview
-	err := row.Scan(
-		&interview.ID,
-		&interview.Label,
-		&interview.StartTime,
-		&interview.EndTime,
-		&interview.Status,
-		&interview.CreatedAt,
-		&interview.UpdatedAt,
-	)
+	err := row.Scan(&interview.ID, &interview.Label, &interview.StartTime, &interview.EndTime, &interview.Status, &interview.Count, &interview.MaxCount, &interview.CreatedAt, &interview.UpdatedAt)
 	if err != nil {
 		return nil, err
 	}
@@ -94,19 +81,32 @@ func (i *InterviewPGSQLRepository) GetInterview(ctx context.Context, id string) 
 	return &interview, nil
 }
 
-func (i *InterviewPGSQLRepository) ReserveInterview(ctx context.Context, interviewID string, newStatus string) (*models.Interview, error) {
-	var execStr = `UPDATE public.interviews SET status = $1 WHERE id = $2 RETURNING *;`
-	row := i.db.QueryRowContext(ctx, execStr, newStatus, interviewID)
+func (i *InterviewPGSQLRepository) ReserveInterview(ctx context.Context, interviewID string) (*models.Interview, error) {
+	var count, maxCount int
+	var execStr string
+
+	err := i.db.QueryRowContext(ctx, `SELECT count, max_count FROM public.interviews WHERE id = $1`, interviewID).Scan(&count, &maxCount)
+	if err != nil {
+		return nil, err
+	}
+	if count+1 < maxCount {
+		execStr = `UPDATE public.interviews SET count = count + 1 WHERE id = $1 RETURNING *;`
+	} else if count+1 == maxCount {
+		execStr = `UPDATE public.interviews SET status = 'reserved' , count  = count + 1 WHERE id = $1 RETURNING *;`
+	}
+	row := i.db.QueryRowContext(ctx, execStr, interviewID)
 
 	var interview models.Interview
-	err := row.Scan(
+	err = row.Scan(
 		&interview.ID,
 		&interview.Label,
 		&interview.StartTime,
 		&interview.EndTime,
-		&interview.Status,
 		&interview.CreatedAt,
 		&interview.UpdatedAt,
+		&interview.Status,
+		&interview.Count,
+		&interview.MaxCount,
 	)
 
 	if err != nil {
@@ -118,4 +118,40 @@ func (i *InterviewPGSQLRepository) ReserveInterview(ctx context.Context, intervi
 
 func (i *InterviewPGSQLRepository) UpdateInterview(ctx context.Context, req *models.Interview) (*models.Interview, error) {
 	return nil, nil
+}
+
+// UnreserveInterview implements repositories.InterviewRepository.
+func (i *InterviewPGSQLRepository) UnreserveInterview(ctx context.Context, interviewID string) (*models.Interview, error) {
+	var count, maxCount int
+	var execStr string
+
+	err := i.db.QueryRowContext(ctx, `SELECT count, max_count FROM public.interviews WHERE id = $1`, interviewID).Scan(&count, &maxCount)
+	if err != nil {
+		return nil, err
+	}
+	if count-1 >= 0 {
+		execStr = `UPDATE interviews SET count = count - 1 , status = 'unreserved' WHERE id = $1 RETURNING *;`
+	} else {
+		return nil, exceptions.ErrInvalidInterview
+	}
+	row := i.db.QueryRowContext(ctx, execStr, interviewID)
+
+	var interview models.Interview
+	err = row.Scan(
+		&interview.ID,
+		&interview.Label,
+		&interview.StartTime,
+		&interview.EndTime,
+		&interview.CreatedAt,
+		&interview.UpdatedAt,
+		&interview.Status,
+		&interview.Count,
+		&interview.MaxCount,
+	)
+
+	if err != nil {
+		return nil, err
+	}
+
+	return &interview, nil
 }

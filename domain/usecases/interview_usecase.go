@@ -1,7 +1,7 @@
 package usecases
 
 import (
-	"errors"
+	"github.com/cnc-csku/recruiting-web-backend/domain/exceptions"
 	"github.com/cnc-csku/recruiting-web-backend/domain/models"
 	"github.com/cnc-csku/recruiting-web-backend/domain/repositories"
 	"github.com/cnc-csku/recruiting-web-backend/domain/requests"
@@ -14,6 +14,7 @@ type InterviewUseCase interface {
 	CreateInterview(ctx *fiber.Ctx, req *requests.CreateInterviewRequest) error
 	GetInterviews(ctx *fiber.Ctx) ([]responses.InterviewResponse, error)
 	ReserveInterview(ctx *fiber.Ctx, interviewID string) (*responses.InterviewResponse, error)
+	UnreserveInterview(ctx *fiber.Ctx, interviewID string) (*responses.InterviewResponse, error)
 }
 
 type interviewService struct {
@@ -54,6 +55,8 @@ func (i interviewService) GetInterviews(ctx *fiber.Ctx) ([]responses.InterviewRe
 			Status:    interview.Status,
 			StartTime: interview.StartTime,
 			EndTime:   interview.EndTime,
+			Count:     interview.Count,
+			MaxCount:  interview.MaxCount,
 		})
 	}
 
@@ -67,16 +70,13 @@ func (i interviewService) ReserveInterview(ctx *fiber.Ctx, interviewID string) (
 		return nil, err
 	}
 
-	var newStatus string
-	if existedInterview.Status == utils.UnreservedInterview {
-		newStatus = utils.ReservedInterview
-	} else if existedInterview.Status == utils.ReservedInterview {
-		newStatus = utils.UnreservedInterview
+	if existedInterview.Status == utils.ReservedInterview {
+		return nil, exceptions.ErrInvalidInterview
 	} else if existedInterview.Status == utils.CompletedInterview {
-		return nil, errors.New("this review is completed")
+		return nil, exceptions.ErrCompletedInterview
 	}
 
-	data, err := i.repo.ReserveInterview(ctx.Context(), interviewID, newStatus)
+	data, err := i.repo.ReserveInterview(ctx.Context(), interviewID)
 	if err != nil {
 		return nil, err
 	}
@@ -86,6 +86,35 @@ func (i interviewService) ReserveInterview(ctx *fiber.Ctx, interviewID string) (
 		Label:     data.Label,
 		StartTime: data.StartTime,
 		EndTime:   data.EndTime,
+		Count:     data.Count,
+		MaxCount:  data.MaxCount,
+		Status:    data.Status,
+	}, nil
+}
+
+func (i interviewService) UnreserveInterview(ctx *fiber.Ctx, interviewID string) (*responses.InterviewResponse, error) {
+	// check existed interview
+	existedInterview, err := i.repo.GetInterview(ctx.Context(), interviewID)
+	if err != nil {
+		return nil, err
+	}
+
+	if existedInterview.Status == utils.CompletedInterview {
+		return nil, exceptions.ErrCompletedInterview
+	}
+
+	data, err := i.repo.UnreserveInterview(ctx.Context(), interviewID)
+	if err != nil {
+		return nil, err
+	}
+
+	return &responses.InterviewResponse{
+		ID:        data.ID,
+		Label:     data.Label,
+		StartTime: data.StartTime,
+		EndTime:   data.EndTime,
+		Count:     data.Count,
+		MaxCount:  data.MaxCount,
 		Status:    data.Status,
 	}, nil
 }

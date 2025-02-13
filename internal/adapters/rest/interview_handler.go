@@ -13,6 +13,7 @@ type InterviewHandler interface {
 	GetAll(c *fiber.Ctx) error
 	GetOne(c *fiber.Ctx) error
 	ReserveOne(c *fiber.Ctx) error
+	UnreserveOne(c *fiber.Ctx) error
 }
 
 type interviewHandler struct {
@@ -70,6 +71,25 @@ func (i interviewHandler) ReserveOne(c *fiber.Ctx) error {
 	}
 
 	interview, err := i.service.ReserveInterview(c, interviewId.String())
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"message": err.Error(),
+		})
+	}
+
+	return c.Status(fiber.StatusOK).JSON(interview)
+
+}
+
+func (i interviewHandler) UnreserveOne(c *fiber.Ctx) error {
+	var interviewId uuid.UUID
+	if err := interviewId.Scan(c.Params("ID")); err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"message": err.Error(),
+		})
+	}
+
+	interview, err := i.service.UnreserveInterview(c, interviewId.String())
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
 			"message": err.Error(),

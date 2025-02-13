@@ -22,13 +22,12 @@ func RegisterApiRouter(app *fiber.App, handler *rest.Handler, cfg *configs.Confi
 
 	app.Get("/countdown", handler.Schedule.GetCurrent)
 
-	
 	api.Use(middlewares.JwtMiddleware(cfg.JWTSecret))
 	api.Use(middlewares.RbacMiddleware())
-	
+
 	app.Post("/upload", handler.NisitInfo.UploadFile)
 
-	app.Get("/user" , handler.User.GetUser)
+	app.Get("/user", handler.User.GetUser)
 	app.Get("/app/:ID", handler.ApplicationInfo.FindByApplicationInfoId)
 
 	app.Get("/nisit/:ID", handler.NisitInfo.FindNisitInfoById)
@@ -42,6 +41,7 @@ func RegisterApiRouter(app *fiber.App, handler *rest.Handler, cfg *configs.Confi
 
 	api.Get("/interview", handler.Interview.GetAll)
 	api.Patch("/interview/reserve/:ID", handler.Interview.ReserveOne)
+	api.Patch("/interview/unreserve/:ID", handler.Interview.UnreserveOne)
 
 	adminApiRouter(app, handler)
 }
