@@ -10,6 +10,7 @@ import (
 
 type UserHandler interface {
 	Register(c *fiber.Ctx) error
+	GetUser(c *fiber.Ctx) error
 }
 
 type userHandler struct {
@@ -53,4 +54,21 @@ func (u *userHandler) Register(c *fiber.Ctx) error {
 	return c.Status(fiber.StatusCreated).JSON(fiber.Map{
 		"message": "User registered successfully",
 	})
+}
+
+// GetUser implements UserHandler.
+func (u *userHandler) GetUser(c *fiber.Ctx) error {
+	id := utils.GetUserIDFromJWT(c)
+	if id == "" {
+		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{
+			"message": "user not found",
+		})
+	}
+	user, err := u.service.GetUser(c.Context(), id)
+	if err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"message": err.Error(),
+		})
+	}
+	return c.Status(fiber.StatusOK).JSON(user)
 }

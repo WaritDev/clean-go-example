@@ -14,6 +14,7 @@ import (
 
 type UserUseCase interface {
 	Register(ctx context.Context, req *requests.UserRegisterRequest) (*models.User, error)
+	GetUser(ctx context.Context, id string) (*models.User, error)
 }
 
 type userService struct {
@@ -41,4 +42,14 @@ func (u *userService) Register(ctx context.Context, req *requests.UserRegisterRe
 	}
 
 	return u.userRepo.Create(ctx, req)
+}
+
+// GetUser implements UserUseCase.
+func (u *userService) GetUser(ctx context.Context, id string) (*models.User, error) {
+	user, err := u.userRepo.FindByUUID(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+
+	return user, err
 }

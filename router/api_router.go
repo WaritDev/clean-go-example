@@ -25,6 +25,7 @@ func RegisterApiRouter(app *fiber.App, handler *rest.Handler, cfg *configs.Confi
 	api.Use(middlewares.JwtMiddleware(cfg.JWTSecret))
 	api.Use(middlewares.RbacMiddleware())
 
+	app.Get("/user" , handler.User.GetUser)
 	app.Get("/app/:ID", handler.ApplicationInfo.FindByApplicationInfoId)
 
 	app.Get("/nisit/:ID", handler.NisitInfo.FindNisitInfoById)
