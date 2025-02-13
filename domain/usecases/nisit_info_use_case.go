@@ -2,13 +2,16 @@ package usecases
 
 import (
 	"context"
+	"mime/multipart"
 
 	"github.com/google/uuid"
 
+	"github.com/cnc-csku/recruiting-web-backend/configs"
 	"github.com/cnc-csku/recruiting-web-backend/domain/exceptions"
 	"github.com/cnc-csku/recruiting-web-backend/domain/repositories"
 	"github.com/cnc-csku/recruiting-web-backend/domain/requests"
 	"github.com/cnc-csku/recruiting-web-backend/domain/responses"
+	"github.com/cnc-csku/recruiting-web-backend/internal/infrastructure/storage"
 )
 
 type NisitInfoUseCase interface {
@@ -18,17 +21,27 @@ type NisitInfoUseCase interface {
 	GetNisitInfos(ctx context.Context, filter *requests.NisitInfosFilter) ([]responses.NisitInfoWithYearResponse, error)
 	GetNisitInfosForm(ctx context.Context, userId string) (*responses.NisitInfoFormResponse, error)
 	GetNisitInfoFormByNisitUuid(ctx context.Context, id string) (*responses.NisitInfoFormResponse, error)
+	Upload(ctx context.Context, file *multipart.FileHeader) (string, error)
 }
 
 type nisitInfoService struct {
 	nisitInfoRepo       repositories.NisitInfoRepository
 	applicationInfoRepo repositories.ApplicationInfoRepository
+	s3Client            storage.S3Client
+	cfg                 *configs.Config
 }
 
-func NewNisitInfoService(nisitInfoRepo repositories.NisitInfoRepository, applicationInfoRepo repositories.ApplicationInfoRepository) NisitInfoUseCase {
+func NewNisitInfoService(
+	nisitInfoRepo repositories.NisitInfoRepository,
+	applicationInfoRepo repositories.ApplicationInfoRepository,
+	s3Client storage.S3Client,
+	cfg *configs.Config,
+) NisitInfoUseCase {
 	return &nisitInfoService{
 		nisitInfoRepo:       nisitInfoRepo,
 		applicationInfoRepo: applicationInfoRepo,
+		s3Client:            s3Client,
+		cfg:                 cfg,
 	}
 }
 
@@ -101,4 +114,25 @@ func (n *nisitInfoService) GetNisitInfoFormByNisitUuid(ctx context.Context, id s
 	}
 
 	return n.nisitInfoRepo.GetNisitFormByNisitUuid(ctx, id)
+}
+
+func (n *nisitInfoService) Upload(ctx context.Context, file *multipart.FileHeader) (string, error) {
+	buffer, err := file.Open()
+	if err != nil {
+		return "", err
+	}
+
+	defer buffer.Close()
+
+	objectName := file.Filename
+	fileBuffer := buffer
+	contentType := file.Header["Content-Type"][0]
+	fileSize := file.Size
+
+	// Allow only image and pdf
+	if contentType != "image/jpeg" && contentType != "image/png" && contentType != "application/pdf" {
+		return "", exceptions.ErrInvalidFileFormat
+	}
+
+	return n.s3Client.Upload(ctx, n.cfg.S3.BucketName, objectName, fileBuffer, fileSize, contentType)
 }

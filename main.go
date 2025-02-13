@@ -7,7 +7,8 @@ import (
 
 	"github.com/cnc-csku/recruiting-web-backend/configs"
 	"github.com/cnc-csku/recruiting-web-backend/internal/handler"
-	google_auth "github.com/cnc-csku/recruiting-web-backend/internal/infrastructure/auth"
+	googleAuth "github.com/cnc-csku/recruiting-web-backend/internal/infrastructure/auth"
+	"github.com/cnc-csku/recruiting-web-backend/internal/infrastructure/storage"
 	"github.com/cnc-csku/recruiting-web-backend/router"
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/fiber/v2/middleware/cors"
@@ -42,9 +43,12 @@ func main() {
 
 	defer db.Close()
 
-	google_auth.InitGoogleAuth(cfg)
+	googleAuth.InitGoogleAuth(cfg)
 
-	_handler := handler.InitialHandler(db, cfg)
+	// Minio
+	s3Client := storage.NewMinIOClient(ctx, cfg)
+
+	_handler := handler.InitialHandler(db, s3Client, cfg)
 	router.GoogleAuthRouter(app, _handler)
 	router.RegisterApiRouter(app, _handler, cfg)
 	router.QuestionApiRouter(app, _handler)

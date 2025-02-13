@@ -18,6 +18,7 @@ type NisitInfoHandler interface {
 	GetNisits(c *fiber.Ctx) error
 	GetNisitForm(c *fiber.Ctx) error
 	GetNistiFormById(c *fiber.Ctx) error
+	UploadFile(c *fiber.Ctx) error
 }
 
 type nisitInfoHandler struct {
@@ -172,4 +173,29 @@ func (n *nisitInfoHandler) GetNistiFormById(c *fiber.Ctx) error {
 	}
 
 	return c.Status(fiber.StatusOK).JSON(form)
+}
+
+func (n *nisitInfoHandler) UploadFile(c *fiber.Ctx) error {
+	file, err := c.FormFile("file")
+	if err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"message": err.Error(),
+		})
+	}
+
+	res, err := n.service.Upload(c.Context(), file)
+	if err != nil {
+		switch err {
+		case exceptions.ErrInvalidFileFormat:
+			return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+				"message": "Invalid file format",
+			})
+		default:
+			return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+				"message": err.Error(),
+			})
+		}
+	}
+
+	return c.Status(fiber.StatusOK).JSON(res)
 }

@@ -1,5 +1,3 @@
-version: "3.8"
-
 services:
   api:
     build:
@@ -13,6 +11,7 @@ services:
       - ${PORT}:${PORT}
     depends_on:
       - postgres
+      - minio
     networks:
       - recruiting-web-backend-network
 
@@ -47,10 +46,28 @@ services:
     networks:
       - recruiting-web-backend-network
 
+  minio:
+    image: minio/minio
+    container_name: minio
+    restart: on-failure
+    volumes:
+      - recruiting-web-backend-vol-minio:/data
+    environment:
+      MINIO_ROOT_USER: minio-user
+      MINIO_ROOT_PASSWORD: minio-password
+    command: server --console-address ":9001" /data
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    networks:
+      - recruiting-web-backend-network
+
 volumes:
   recruiting-web-backend-vol-db:
     driver: local
-  recruiting-web-backend-vol-pgadmin: 
+  recruiting-web-backend-vol-pgadmin:
+    driver: local
+  recruiting-web-backend-vol-minio:
     driver: local
 
 networks:

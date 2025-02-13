@@ -5,10 +5,11 @@ import (
 	"github.com/cnc-csku/recruiting-web-backend/domain/usecases"
 	"github.com/cnc-csku/recruiting-web-backend/internal/adapters/pgsql"
 	"github.com/cnc-csku/recruiting-web-backend/internal/adapters/rest"
+	"github.com/cnc-csku/recruiting-web-backend/internal/infrastructure/storage"
 	"github.com/jmoiron/sqlx"
 )
 
-func InitialHandler(db *sqlx.DB, cfg *configs.Config) *rest.Handler {
+func InitialHandler(db *sqlx.DB, s3Client storage.S3Client, cfg *configs.Config) *rest.Handler {
 	userRepo := pgsql.NewUserMySQLRepository(db)
 	userService := usecases.NewUserService(userRepo, cfg)
 	userHandler := rest.NewUserHandler(userService)
@@ -25,7 +26,7 @@ func InitialHandler(db *sqlx.DB, cfg *configs.Config) *rest.Handler {
 	applicationInfoHandler := rest.NewApplicationHandler(applicationInfoService)
 
 	nisitInfoRepo := pgsql.NewNisitInfoPostgreSQLRepository(db)
-	nisitInfoService := usecases.NewNisitInfoService(nisitInfoRepo, applicationInfoRepo)
+	nisitInfoService := usecases.NewNisitInfoService(nisitInfoRepo, applicationInfoRepo, s3Client, cfg)
 	nisitInfoHandler := rest.NewNisitInfoHandler(nisitInfoService)
 
 	interviewRepo := pgsql.NewInterviewPGSQLRepository(db)

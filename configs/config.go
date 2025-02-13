@@ -3,40 +3,52 @@ package configs
 import (
 	"log"
 
-	"github.com/spf13/viper"
+	"github.com/caarlos0/env/v11"
+	"github.com/joho/godotenv"
 )
 
 type Config struct {
-	Port string `mapstructure:"PORT"`
+	Port string `env:"PORT"`
 
-	DBHost     string `mapstructure:"DB_HOST"`
-	DBName     string `mapstructure:"DB_DATABASE"`
-	DBUsername string `mapstructure:"DB_USERNAME"`
-	DBPassword string `mapstructure:"DB_PASSWORD"`
-	DBPort     string `mapstructure:"DB_PORT"`
-	Schema     string `mapstructure:"SCHEMA"`
+	DBHost     string `env:"DB_HOST"`
+	DBName     string `env:"DB_DATABASE"`
+	DBUsername string `env:"DB_USERNAME"`
+	DBPassword string `env:"DB_PASSWORD"`
+	DBPort     string `env:"DB_PORT"`
+	Schema     string `env:"SCHEMA"`
 
-	JWTSecret     string `mapstructure:"JWT_SECRET"`
-	JWTExpiration string `mapstructure:"JWT_EXPIRATION"`
+	JWTSecret     string `env:"JWT_SECRET"`
+	JWTExpiration string `env:"JWT_EXPIRATION"`
 
-	GoogleClientID     string `mapstructure:"GOOGLE_CLIENT_ID"`
-	GoogleClientSecret string `mapstructure:"GOOGLE_CLIENT_SECRET"`
-	RedirectURL        string `mapstructure:"REDIRECT_URL"`
-	GoogleUserInfo     string `mapstructure:"GOOGLE_USER_INFO"`
+	GoogleClientID     string `env:"GOOGLE_CLIENT_ID"`
+	GoogleClientSecret string `env:"GOOGLE_CLIENT_SECRET"`
+	RedirectURL        string `env:"REDIRECT_URL"`
+	GoogleUserInfo     string `env:"GOOGLE_USER_INFO"`
 
-	CORSAllowOrigins string `mapstructure:"CORS_ORIGIN"`
+	CORSAllowOrigins string `env:"CORS_ORIGIN"`
+
+	S3 S3 `envPrefix:"S3_"`
+}
+
+type S3 struct {
+	Endpoint   string `env:"ENDPOINT"`
+	AccessKey  string `env:"ACCESS_KEY"`
+	SecretKey  string `env:"SECRET_KEY"`
+	UseSSL     bool   `env:"USE_SSL"`
+	BucketName string `env:"BUCKET_NAME"`
 }
 
 func NewConfig() *Config {
-	config := &Config{}
-	viper.SetConfigFile(".env")
-
-	if err := viper.ReadInConfig(); err != nil {
-		log.Fatalln("❌ Error reading config file", err)
+	// Load environment variables from .env file
+	if err := godotenv.Load(); err != nil {
+		log.Println("No .env file found or error loading it. Falling back to system environment variables.")
 	}
 
-	if err := viper.Unmarshal(config); err != nil {
-		log.Fatalln("❌ Unable to decode into struct", err)
+	config := &Config{}
+
+	// Parse environment variables into the config struct
+	if err := env.Parse(config); err != nil {
+		log.Fatalln("Failed to parse environment variables into Config struct:", err)
 	}
 
 	return config

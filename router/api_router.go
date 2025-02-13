@@ -22,8 +22,11 @@ func RegisterApiRouter(app *fiber.App, handler *rest.Handler, cfg *configs.Confi
 
 	app.Get("/countdown", handler.Schedule.GetCurrent)
 
+	
 	api.Use(middlewares.JwtMiddleware(cfg.JWTSecret))
 	api.Use(middlewares.RbacMiddleware())
+	
+	app.Post("/upload", handler.NisitInfo.UploadFile)
 
 	app.Get("/user" , handler.User.GetUser)
 	app.Get("/app/:ID", handler.ApplicationInfo.FindByApplicationInfoId)
