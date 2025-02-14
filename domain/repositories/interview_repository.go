@@ -12,5 +12,6 @@ type InterviewRepository interface {
 	GetInterview(ctx context.Context, id string) (*models.Interview, error)
 	ReserveInterview(ctx context.Context, interviewID string) (*models.Interview, error)
 	UnreserveInterview(ctx context.Context, interviewID string) (*models.Interview, error)
+	EndInterview(ctx context.Context, interviewID string) (*models.Interview, error)
 	UpdateInterview(ctx context.Context, interview *models.Interview) (*models.Interview, error)
 }

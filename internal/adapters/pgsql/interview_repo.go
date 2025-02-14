@@ -130,7 +130,7 @@ func (i *InterviewPGSQLRepository) UnreserveInterview(ctx context.Context, inter
 		return nil, err
 	}
 	if count-1 >= 0 {
-		execStr = `UPDATE interviews SET count = count - 1 , status = 'unreserved' WHERE id = $1 RETURNING *;`
+		execStr = `UPDATE public.interviews SET count = count - 1 , status = 'unreserved' WHERE id = $1 RETURNING *;`
 	} else {
 		return nil, exceptions.ErrInvalidInterview
 	}
@@ -138,6 +138,30 @@ func (i *InterviewPGSQLRepository) UnreserveInterview(ctx context.Context, inter
 
 	var interview models.Interview
 	err = row.Scan(
+		&interview.ID,
+		&interview.Label,
+		&interview.StartTime,
+		&interview.EndTime,
+		&interview.CreatedAt,
+		&interview.UpdatedAt,
+		&interview.Status,
+		&interview.Count,
+		&interview.MaxCount,
+	)
+
+	if err != nil {
+		return nil, err
+	}
+
+	return &interview, nil
+}
+
+// EndInterview implements repositories.InterviewRepository.
+func (i *InterviewPGSQLRepository) EndInterview(ctx context.Context, interviewID string) (*models.Interview, error) {
+	query := `UPDATE public.interviews SET status = 'completed' WHERE id = $1 `
+	row := i.db.QueryRowContext(ctx, query, interviewID)
+	var interview models.Interview
+	err := row.Scan(
 		&interview.ID,
 		&interview.Label,
 		&interview.StartTime,
