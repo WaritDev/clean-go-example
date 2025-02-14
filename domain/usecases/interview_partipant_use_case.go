@@ -132,8 +132,8 @@ func (i *interviewParticipantService) UnreserveOne(ctx context.Context, userID s
 	if err != nil {
 		return err
 	}
-	if exist != nil {
-		return exceptions.ErrAlreadyReserved
+	if exist == nil {
+		return exceptions.ErrNotReserved
 	}
 	interview, err := i.interviewRepo.GetInterview(ctx, interviewID)
 	if err != nil {
