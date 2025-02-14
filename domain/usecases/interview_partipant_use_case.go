@@ -48,13 +48,14 @@ func (i *interviewParticipantService) GetAllParticipantsInterviewTime(ctx contex
 		}
 
 		res = append(res, responses.ParticipantTimeResponses{
-			ID:         participant.ID,
-			Name:       user.Name,
-			Email:      user.Email,
-			PictureURL: user.Picture,
-			Label:      interview.Label,
-			StartTime:  interview.StartTime,
-			EndTime:    interview.EndTime,
+			ID:          participant.ID,
+			Name:        user.Name,
+			Email:       user.Email,
+			PictureURL:  user.Picture,
+			InterviewID: participant.InterviewID,
+			Label:       interview.Label,
+			StartTime:   interview.StartTime,
+			EndTime:     interview.EndTime,
 		})
 	}
 
@@ -82,13 +83,14 @@ func (i *interviewParticipantService) GetParticipantsInterviewTime(ctx context.C
 	}
 
 	return &responses.ParticipantTimeResponses{
-		ID:         interviewParticipant.ID,
-		Name:       user.Name,
-		Email:      user.Email,
-		PictureURL: user.Picture,
-		Label:      interview.Label,
-		StartTime:  interview.StartTime,
-		EndTime:    interview.EndTime,
+		ID:          interviewParticipant.ID,
+		Name:        user.Name,
+		Email:       user.Email,
+		PictureURL:  user.Picture,
+		InterviewID: interviewParticipant.InterviewID,
+		Label:       interview.Label,
+		StartTime:   interview.StartTime,
+		EndTime:     interview.EndTime,
 	}, nil
 }
 

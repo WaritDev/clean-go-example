@@ -45,7 +45,7 @@ func RegisterApiRouter(app *fiber.App, handler *rest.Handler, cfg *configs.Confi
 func adminApiRouter(app *fiber.App, handler *rest.Handler) {
 	api := app.Group("/admin", middlewares.RbacMiddleware())
 
-	// Interview Participants 
+	// Interview Participants
 	app.Get("/participants", handler.InterviewParticipant.GetInterviewParticipants)
 	// Interview
 	api.Post("/interview", handler.Interview.Create)
@@ -80,6 +80,7 @@ func GoogleAuthRouter(app *fiber.App, handler *rest.Handler) {
 }
 
 func InterviewRouter(app *fiber.App, handler *rest.Handler) {
+	app.Get("/participant", handler.InterviewParticipant.GetInterviewParticipant)
 
 	interview := app.Group("/interview")
 	interview.Get("/", handler.Interview.GetAll)
