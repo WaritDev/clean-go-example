@@ -46,7 +46,7 @@ func adminApiRouter(app *fiber.App, handler *rest.Handler) {
 	api := app.Group("/admin", middlewares.RbacMiddleware())
 
 	// Interview Participants
-	app.Get("/participants", handler.InterviewParticipant.GetInterviewParticipants)
+	api.Get("/participants", handler.InterviewParticipant.GetInterviewParticipants)
 	// Interview
 	api.Post("/interview", handler.Interview.Create)
 
