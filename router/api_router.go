@@ -39,16 +39,14 @@ func RegisterApiRouter(app *fiber.App, handler *rest.Handler, cfg *configs.Confi
 	app.Get("/nisit", handler.NisitInfo.GetNisitForm)
 	app.Get("/nisit/id/:ID", handler.NisitInfo.GetNistiFormById)
 
-	api.Get("/interview", handler.Interview.GetAll)
-	api.Patch("/interview/reserve/:ID", handler.Interview.ReserveOne)
-	api.Patch("/interview/unreserve/:ID", handler.Interview.UnreserveOne)
-
 	adminApiRouter(app, handler)
 }
 
 func adminApiRouter(app *fiber.App, handler *rest.Handler) {
 	api := app.Group("/admin", middlewares.RbacMiddleware())
 
+	// Interview Participants 
+	app.Get("/participants", handler.InterviewParticipant.GetInterviewParticipants)
 	// Interview
 	api.Post("/interview", handler.Interview.Create)
 
@@ -78,7 +76,14 @@ func NisitQuestionRouter(app *fiber.App, handler *rest.Handler) {
 
 func GoogleAuthRouter(app *fiber.App, handler *rest.Handler) {
 	authGoogle := app.Group("/auth/google")
-	// api.Get("/", handler.Auth.GoogleSignIn)
 	authGoogle.Post("/", handler.Auth.Login)
-	// api.Get("/callback", handler.Auth.Callback)
+}
+
+func InterviewRouter(app *fiber.App, handler *rest.Handler) {
+
+	interview := app.Group("/interview")
+	interview.Get("/", handler.Interview.GetAll)
+	interview.Patch("/reserve/:ID", handler.InterviewParticipant.Reserve)
+	interview.Patch("/unreserve/:ID", handler.InterviewParticipant.Unreserve)
+
 }

@@ -53,6 +53,7 @@ func main() {
 	router.RegisterApiRouter(app, _handler, cfg)
 	router.QuestionApiRouter(app, _handler)
 	router.NisitQuestionRouter(app, _handler)
+	router.InterviewRouter(app, _handler)
 
 	if err := app.Listen(fmt.Sprintf(":%s", cfg.Port)); err != nil {
 		log.Fatal(err)

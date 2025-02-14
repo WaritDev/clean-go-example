@@ -34,14 +34,18 @@ func InitialHandler(db *sqlx.DB, s3Client storage.S3Client, cfg *configs.Config)
 	interviewHandler := rest.NewInterviewHandler(interviewService)
 
 	nisitQuestionRepo := pgsql.NewNisitQuestionSQLRepository(db)
-	nisitQuestionService := usecases.NewNisitQuestionServide(nisitQuestionRepo , questionRepo , nisitInfoRepo)
+	nisitQuestionService := usecases.NewNisitQuestionServide(nisitQuestionRepo, questionRepo, nisitInfoRepo)
 	nisitQuestionHandler := rest.NewNisitQuestionHandler(nisitQuestionService)
 
 	scheduleRepo := pgsql.NewSchedulePGSQLRepository(db)
 	scheduleService := usecases.NewScheduleService(scheduleRepo)
 	scheduleHandler := rest.NewScheduleHandler(scheduleService)
 
-	handler := rest.ProvideHandler(userHandler, authHandler, questionHandler, applicationInfoHandler, nisitInfoHandler, interviewHandler, scheduleHandler, nisitQuestionHandler)
+	interviewParticipantRepo := pgsql.NewInterviewParticipantsDB(db)
+	interviewParticipantService := usecases.NewInterviewParticipantService(interviewParticipantRepo, userRepo, interviewRepo)
+	interviewParticipantHandler := rest.NewInterviewParticipantHandler(interviewParticipantService)
+
+	handler := rest.ProvideHandler(userHandler, authHandler, questionHandler, applicationInfoHandler, nisitInfoHandler, interviewHandler, scheduleHandler, nisitQuestionHandler, interviewParticipantHandler)
 
 	return handler
 }

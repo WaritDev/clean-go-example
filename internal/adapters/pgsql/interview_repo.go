@@ -2,7 +2,6 @@ package pgsql
 
 import (
 	"context"
-	"log"
 
 	"github.com/cnc-csku/recruiting-web-backend/domain/exceptions"
 	"github.com/cnc-csku/recruiting-web-backend/domain/models"
@@ -46,7 +45,6 @@ func (i *InterviewPGSQLRepository) GetInterviews(ctx context.Context) ([]models.
 	rows, err := i.db.QueryxContext(ctx, "SELECT id , label , start_time , end_time , status , count , max_count , created_at , updated_at FROM public.interviews")
 
 	if err != nil {
-		log.Printf("error: %v\n", err)
 		return nil, err
 	}
 
@@ -58,10 +56,8 @@ func (i *InterviewPGSQLRepository) GetInterviews(ctx context.Context) ([]models.
 		err := rows.Scan(&interview.ID, &interview.Label, &interview.StartTime, &interview.EndTime, &interview.Status, &interview.Count, &interview.MaxCount, &interview.CreatedAt, &interview.UpdatedAt)
 
 		if err != nil {
-			log.Printf("error: %v\n", err)
 			return nil, err
 		}
-		log.Printf("Scanned interview: %+v", interview)
 
 		interviews = append(interviews, interview)
 	}

@@ -1,0 +1,6 @@
+ALTER TABLE interviews_particpants RENAME TO interviews_participants;
+ALTER TABLE interviews_participants RENAME CONSTRAINT fk_interviews_particpants_user_id TO fk_interviews_participants_user_id;
+ALTER TABLE interviews_participants RENAME CONSTRAINT fk_interviews_particpants_interview_id TO fk_interviews_participants_interview_id;
+
+ALTER TABLE interviews_participants
+ALTER COLUMN participant_role SET DEFAULT 'candidate';

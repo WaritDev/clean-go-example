@@ -1,0 +1,4 @@
+ALTER TABLE interviews_participants RENAME CONSTRAINT fk_interviews_participants_user_id TO fk_interviews_particpants_user_id;
+ALTER TABLE interviews_participants RENAME CONSTRAINT fk_interviews_participants_interview_id TO fk_interviews_particpants_interview_id;
+ALTER TABLE interviews_participants RENAME TO interviews_particpants;
+ALTER TABLE your_table_name ALTER COLUMN participant_role DROP DEFAULT;
