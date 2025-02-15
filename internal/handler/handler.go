@@ -42,7 +42,7 @@ func InitialHandler(db *sqlx.DB, s3Client storage.S3Client, cfg *configs.Config)
 	scheduleHandler := rest.NewScheduleHandler(scheduleService)
 
 	interviewParticipantRepo := pgsql.NewInterviewParticipantsDB(db)
-	interviewParticipantService := usecases.NewInterviewParticipantService(interviewParticipantRepo, userRepo, interviewRepo)
+	interviewParticipantService := usecases.NewInterviewParticipantService(interviewParticipantRepo, nisitInfoRepo, interviewRepo)
 	interviewParticipantHandler := rest.NewInterviewParticipantHandler(interviewParticipantService)
 
 	handler := rest.ProvideHandler(userHandler, authHandler, questionHandler, applicationInfoHandler, nisitInfoHandler, interviewHandler, scheduleHandler, nisitQuestionHandler, interviewParticipantHandler)

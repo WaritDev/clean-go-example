@@ -17,14 +17,14 @@ type InterviewParticipantUsecase interface {
 
 type interviewParticipantService struct {
 	interviewParticipantRepo repositories.InterviewParticipantsRepository
-	userRepo                 repositories.UserRepository
+	nisitInfoRepo            repositories.NisitInfoRepository
 	interviewRepo            repositories.InterviewRepository
 }
 
-func NewInterviewParticipantService(interviewParticipant repositories.InterviewParticipantsRepository, user repositories.UserRepository, interview repositories.InterviewRepository) InterviewParticipantUsecase {
+func NewInterviewParticipantService(interviewParticipant repositories.InterviewParticipantsRepository, nisitInfo repositories.NisitInfoRepository, interview repositories.InterviewRepository) InterviewParticipantUsecase {
 	return &interviewParticipantService{
 		interviewParticipantRepo: interviewParticipant,
-		userRepo:                 user,
+		nisitInfoRepo:            nisitInfo,
 		interviewRepo:            interview,
 	}
 }
@@ -37,7 +37,7 @@ func (i *interviewParticipantService) GetAllParticipantsInterviewTime(ctx contex
 	}
 	var res []responses.ParticipantTimeResponses
 	for _, participant := range participants {
-		user, err := i.userRepo.FindByUUID(ctx, participant.UserID)
+		nisitInfo, err := i.nisitInfoRepo.FindNisitInfoByUserId(ctx, participant.UserID)
 		if err != nil {
 			return nil, err
 		}
@@ -49,9 +49,10 @@ func (i *interviewParticipantService) GetAllParticipantsInterviewTime(ctx contex
 
 		res = append(res, responses.ParticipantTimeResponses{
 			ID:          participant.ID,
-			Name:        user.Name,
-			Email:       user.Email,
-			PictureURL:  user.Picture,
+			Name:        nisitInfo.Name + " " + nisitInfo.Lastname,
+			NickName:    nisitInfo.Nickname,
+			TypeOfDpm:   nisitInfo.TypeOfDpm,
+			PictureURL:  nisitInfo.ImageURL,
 			InterviewID: participant.InterviewID,
 			Label:       interview.Label,
 			StartTime:   interview.StartTime,
@@ -75,7 +76,7 @@ func (i *interviewParticipantService) GetParticipantsInterviewTime(ctx context.C
 		return nil, nil
 	}
 
-	user, err := i.userRepo.FindByUUID(ctx, interviewParticipant.UserID)
+	nisitInfo, err := i.nisitInfoRepo.FindNisitInfoByUserId(ctx, interviewParticipant.UserID)
 	if err != nil {
 		return nil, err
 	}
@@ -87,9 +88,10 @@ func (i *interviewParticipantService) GetParticipantsInterviewTime(ctx context.C
 
 	return &responses.ParticipantTimeResponses{
 		ID:          interviewParticipant.ID,
-		Name:        user.Name,
-		Email:       user.Email,
-		PictureURL:  user.Picture,
+		Name:        nisitInfo.Name + " " + nisitInfo.Lastname,
+		NickName:    nisitInfo.Nickname,
+		TypeOfDpm:   nisitInfo.TypeOfDpm,
+		PictureURL:  nisitInfo.ImageURL,
 		InterviewID: interviewParticipant.InterviewID,
 		Label:       interview.Label,
 		StartTime:   interview.StartTime,
@@ -115,7 +117,7 @@ func (i *interviewParticipantService) ReserveOne(ctx context.Context, userID str
 		return exceptions.ErrInterviewNotFound
 	}
 
-	user, err := i.userRepo.FindByUUID(ctx, userID)
+	user, err := i.nisitInfoRepo.FindNisitInfoByUserId(ctx, userID)
 	if err != nil {
 		return err
 	}
@@ -149,7 +151,7 @@ func (i *interviewParticipantService) UnreserveOne(ctx context.Context, userID s
 		return exceptions.ErrInterviewNotFound
 	}
 
-	user, err := i.userRepo.FindByUUID(ctx, userID)
+	user, err := i.nisitInfoRepo.FindNisitInfoByUserId(ctx, userID)
 	if err != nil {
 		return err
 	}

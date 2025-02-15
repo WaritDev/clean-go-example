@@ -112,6 +112,22 @@ func (n *NisitInfoPostgreSQLRepository) Update(ctx context.Context, req *request
 
 }
 
+// FindNisitInfoByUserId implements repositories.NisitInfoRepository.
+func (n *NisitInfoPostgreSQLRepository) FindNisitInfoByUserId(ctx context.Context, userID string) (*models.NisitInfo, error) {
+	var nisitInfo models.NisitInfo
+	err := n.db.GetContext(ctx, &nisitInfo, "SELECT * from nisit_infos WHERE user_id = $1", userID)
+
+	if err == sql.ErrNoRows {
+		return nil, nil
+	}
+
+	if err != nil {
+		return nil, err
+	}
+
+	return &nisitInfo, nil
+}
+
 func (n *NisitInfoPostgreSQLRepository) FindNisitInfoById(ctx context.Context, id string) (*models.NisitInfo, error) {
 	var nisitInfo models.NisitInfo
 	err := n.db.GetContext(ctx, &nisitInfo, "SELECT * from nisit_infos WHERE id = $1", id)
