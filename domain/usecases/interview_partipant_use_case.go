@@ -71,6 +71,9 @@ func (i *interviewParticipantService) GetParticipantsInterviewTime(ctx context.C
 	if err != nil {
 		return nil, err
 	}
+	if interviewParticipant == nil {
+		return nil, nil
+	}
 
 	user, err := i.userRepo.FindByUUID(ctx, interviewParticipant.UserID)
 	if err != nil {
