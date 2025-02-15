@@ -53,6 +53,7 @@ func (i *interviewParticipantService) GetAllParticipantsInterviewTime(ctx contex
 
 		res = append(res, responses.ParticipantTimeResponses{
 			ID:          participant.ID,
+			NisitInfoID: nisitInfo.ID,
 			Name:        nisitInfo.Name + " " + nisitInfo.Lastname,
 			NickName:    nisitInfo.Nickname,
 			TypeOfDpm:   nisitInfo.TypeOfDpm,
@@ -96,6 +97,7 @@ func (i *interviewParticipantService) GetParticipantsInterviewTime(ctx context.C
 
 	return &responses.ParticipantTimeResponses{
 		ID:          interviewParticipant.ID,
+		NisitInfoID: nisitInfo.ID,
 		Name:        nisitInfo.Name + " " + nisitInfo.Lastname,
 		NickName:    nisitInfo.Nickname,
 		TypeOfDpm:   nisitInfo.TypeOfDpm,

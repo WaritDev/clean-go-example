@@ -2,6 +2,7 @@ package responses
 
 type ParticipantTimeResponses struct {
 	ID          string `json:"id"`
+	NisitInfoID string `json:"nisitInfoId"`
 	Name        string `json:"name"`
 	NickName    string `json:"nickName"`
 	TypeOfDpm   string `json:"typeOfDpm"`
