@@ -3,7 +3,8 @@ include .env
 DB_URI="postgresql://$(DB_USERNAME):$(DB_PASSWORD)@localhost:5430/$(DB_DATABASE)?sslmode=disable"
 MIGRATIONS_PATH=internal/infrastructure/migrations
 step=1
-
+re-docker:
+	docker compose down && docker compose up -d --build
 migrate-make:
 	migrate create -ext=sql -dir=$(MIGRATIONS_PATH) -tz "UTC" $(name)
 migrate-schema:
