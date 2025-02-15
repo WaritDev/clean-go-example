@@ -52,16 +52,17 @@ func (i *interviewParticipantService) GetAllParticipantsInterviewTime(ctx contex
 		}
 
 		res = append(res, responses.ParticipantTimeResponses{
-			ID:          participant.ID,
-			NisitInfoID: nisitInfo.ID,
-			Name:        nisitInfo.Name + " " + nisitInfo.Lastname,
-			NickName:    nisitInfo.Nickname,
-			TypeOfDpm:   nisitInfo.TypeOfDpm,
-			PictureURL:  nisitInfo.ImageURL,
-			InterviewID: participant.InterviewID,
-			Label:       interview.Label,
-			StartTime:   interview.StartTime,
-			EndTime:     interview.EndTime,
+			ID:              participant.ID,
+			NisitInfoID:     nisitInfo.ID,
+			Name:            nisitInfo.Name + " " + nisitInfo.Lastname,
+			NickName:        nisitInfo.Nickname,
+			TypeOfDpm:       nisitInfo.TypeOfDpm,
+			PictureURL:      nisitInfo.ImageURL,
+			InterviewID:     participant.InterviewID,
+			Label:           interview.Label,
+			StartTime:       interview.StartTime,
+			EndTime:         interview.EndTime,
+			InterviewStatus: interview.Status,
 		})
 	}
 
@@ -96,16 +97,17 @@ func (i *interviewParticipantService) GetParticipantsInterviewTime(ctx context.C
 	}
 
 	return &responses.ParticipantTimeResponses{
-		ID:          interviewParticipant.ID,
-		NisitInfoID: nisitInfo.ID,
-		Name:        nisitInfo.Name + " " + nisitInfo.Lastname,
-		NickName:    nisitInfo.Nickname,
-		TypeOfDpm:   nisitInfo.TypeOfDpm,
-		PictureURL:  nisitInfo.ImageURL,
-		InterviewID: interviewParticipant.InterviewID,
-		Label:       interview.Label,
-		StartTime:   interview.StartTime,
-		EndTime:     interview.EndTime,
+		ID:              interviewParticipant.ID,
+		NisitInfoID:     nisitInfo.ID,
+		Name:            nisitInfo.Name + " " + nisitInfo.Lastname,
+		NickName:        nisitInfo.Nickname,
+		TypeOfDpm:       nisitInfo.TypeOfDpm,
+		PictureURL:      nisitInfo.ImageURL,
+		InterviewID:     interviewParticipant.InterviewID,
+		Label:           interview.Label,
+		StartTime:       interview.StartTime,
+		EndTime:         interview.EndTime,
+		InterviewStatus: interview.Status,
 	}, nil
 }
 

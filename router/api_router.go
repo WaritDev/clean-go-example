@@ -86,5 +86,6 @@ func InterviewRouter(app *fiber.App, handler *rest.Handler) {
 	interview.Get("/", handler.Interview.GetAll)
 	interview.Patch("/reserve/:ID", handler.InterviewParticipant.Reserve)
 	interview.Patch("/unreserve/:ID", handler.InterviewParticipant.Unreserve)
+	interview.Patch("/end/:ID", handler.Interview.EndInterview)
 
 }

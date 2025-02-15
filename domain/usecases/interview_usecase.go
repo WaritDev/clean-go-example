@@ -15,6 +15,7 @@ type InterviewUseCase interface {
 	GetInterviews(ctx *fiber.Ctx) ([]responses.InterviewResponse, error)
 	ReserveInterview(ctx *fiber.Ctx, interviewID string) (*responses.InterviewResponse, error)
 	UnreserveInterview(ctx *fiber.Ctx, interviewID string) (*responses.InterviewResponse, error)
+	EndInterview(ctx *fiber.Ctx, interviewID string) (*responses.InterviewResponse, error)
 }
 
 type interviewService struct {
@@ -104,6 +105,34 @@ func (i interviewService) UnreserveInterview(ctx *fiber.Ctx, interviewID string)
 	}
 
 	data, err := i.repo.UnreserveInterview(ctx.Context(), interviewID)
+	if err != nil {
+		return nil, err
+	}
+
+	return &responses.InterviewResponse{
+		ID:        data.ID,
+		Label:     data.Label,
+		StartTime: data.StartTime,
+		EndTime:   data.EndTime,
+		Count:     data.Count,
+		MaxCount:  data.MaxCount,
+		Status:    data.Status,
+	}, nil
+}
+
+// EndInterview implements InterviewUseCase.
+func (i *interviewService) EndInterview(ctx *fiber.Ctx, interviewID string) (*responses.InterviewResponse, error) {
+	// check existed interview
+	existedInterview, err := i.repo.GetInterview(ctx.Context(), interviewID)
+	if err != nil {
+		return nil, err
+	}
+
+	if existedInterview.Status == utils.CompletedInterview {
+		return nil, exceptions.ErrCompletedInterview
+	}
+
+	data, err := i.repo.EndInterview(ctx.Context(), interviewID)
 	if err != nil {
 		return nil, err
 	}
