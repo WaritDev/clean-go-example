@@ -6,7 +6,7 @@ type ParticipantTimeResponses struct {
 	Email       string `json:"email" db:"email"`
 	PictureURL  string `json:"pictureURL" db:"picture"`
 	Label       string `json:"label" db:"label"`
-	InterviewID string `json:"interview_id" db:"interview_db"`
+	InterviewID string `json:"interviewId" db:"interview_id"`
 	StartTime   string `json:"startTime" db:"start_time"`
 	EndTime     string `json:"endTime" db:"end_time"`
 }
