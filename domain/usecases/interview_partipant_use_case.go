@@ -42,6 +42,10 @@ func (i *interviewParticipantService) GetAllParticipantsInterviewTime(ctx contex
 			return nil, err
 		}
 
+		if nisitInfo == nil {
+			return nil, exceptions.ErrParticipantsNotFound
+		}
+
 		interview, err := i.interviewRepo.GetInterview(ctx, participant.InterviewID)
 		if err != nil {
 			return nil, err
@@ -79,6 +83,10 @@ func (i *interviewParticipantService) GetParticipantsInterviewTime(ctx context.C
 	nisitInfo, err := i.nisitInfoRepo.FindNisitInfoByUserId(ctx, interviewParticipant.UserID)
 	if err != nil {
 		return nil, err
+	}
+
+	if nisitInfo == nil {
+		return nil, exceptions.ErrParticipantsNotFound
 	}
 
 	interview, err := i.interviewRepo.GetInterview(ctx, interviewParticipant.InterviewID)
