@@ -154,7 +154,12 @@ func (i *InterviewPGSQLRepository) UnreserveInterview(ctx context.Context, inter
 
 // EndInterview implements repositories.InterviewRepository.
 func (i *InterviewPGSQLRepository) EndInterview(ctx context.Context, interviewID string) (*models.Interview, error) {
-	query := `UPDATE public.interviews SET status = 'completed' WHERE id = $1 `
+	query := `
+		UPDATE public.interviews
+		SET status = 'completed'
+		WHERE id = $1
+		RETURNING *
+	`
 	row := i.db.QueryRowContext(ctx, query, interviewID)
 	var interview models.Interview
 	err := row.Scan(
