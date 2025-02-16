@@ -32,7 +32,7 @@ type NisitInfoEditRequest struct {
 	SocialContact         string  `json:"socialContact" validate:"required"`
 	PhoneNumber           string  `json:"phoneNumber" validate:"required"`
 	CurrentLiving         string  `json:"currentLiving" validate:"required"`
-	ImageURL              string  `json:"imageUrl" validate:"required"`
+	ImageURL              string  `json:"imageUrl"`
 	Grade                 float64 `json:"grade" validate:"required"`
 	Expected              string  `json:"expected" validate:"required"`
 	WhyCnc                string  `json:"whyCnc" validate:"required"`
@@ -42,7 +42,7 @@ type NisitInfoEditRequest struct {
 	Projects              string  `json:"projects" validate:"required"`
 	Interests             string  `json:"interests" validate:"required"`
 	Hobbies               string  `json:"hobbies" validate:"required"`
-	TranscriptURL         string  `json:"transcriptUrl" validate:"required"`
+	TranscriptURL         string  `json:"transcriptUrl" `
 	NisitYearParticipated int     `json:"nisitYearParticipated" validate:"required"`
 }
 
