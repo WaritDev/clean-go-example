@@ -2,10 +2,13 @@ package usecases
 
 import (
 	"context"
+	"time"
 
 	"github.com/cnc-csku/recruiting-web-backend/domain/exceptions"
 	"github.com/cnc-csku/recruiting-web-backend/domain/repositories"
 	"github.com/cnc-csku/recruiting-web-backend/domain/responses"
+	"github.com/cnc-csku/recruiting-web-backend/internal/infrastructure/storage"
+	"github.com/cnc-csku/recruiting-web-backend/utils"
 )
 
 type InterviewParticipantUsecase interface {
@@ -19,6 +22,7 @@ type interviewParticipantService struct {
 	interviewParticipantRepo repositories.InterviewParticipantsRepository
 	nisitInfoRepo            repositories.NisitInfoRepository
 	interviewRepo            repositories.InterviewRepository
+	s3                       storage.S3Client
 }
 
 func NewInterviewParticipantService(interviewParticipant repositories.InterviewParticipantsRepository, nisitInfo repositories.NisitInfoRepository, interview repositories.InterviewRepository) InterviewParticipantUsecase {
@@ -50,14 +54,18 @@ func (i *interviewParticipantService) GetAllParticipantsInterviewTime(ctx contex
 		if err != nil {
 			return nil, err
 		}
-
+		b, o := utils.ExtractS3ObjectInfo(nisitInfo.ImageURL)
+		image, err := i.s3.GetSignedURL(ctx, b, o, 12*time.Hour)
+		if err != nil {
+			return nil, err
+		}
 		res = append(res, responses.ParticipantTimeResponses{
 			ID:              participant.ID,
 			NisitInfoID:     nisitInfo.ID,
 			Name:            nisitInfo.Name + " " + nisitInfo.Lastname,
 			NickName:        nisitInfo.Nickname,
 			TypeOfDpm:       nisitInfo.TypeOfDpm,
-			PictureURL:      nisitInfo.ImageURL,
+			PictureURL:      image,
 			InterviewID:     participant.InterviewID,
 			Label:           interview.Label,
 			StartTime:       interview.StartTime,
@@ -95,6 +103,11 @@ func (i *interviewParticipantService) GetParticipantsInterviewTime(ctx context.C
 	if err != nil {
 		return nil, err
 	}
+	b, o := utils.ExtractS3ObjectInfo(nisitInfo.ImageURL)
+	image, err := i.s3.GetSignedURL(ctx, b, o, 12*time.Hour)
+	if err != nil {
+		return nil, err
+	}
 
 	return &responses.ParticipantTimeResponses{
 		ID:              interviewParticipant.ID,
@@ -102,7 +115,7 @@ func (i *interviewParticipantService) GetParticipantsInterviewTime(ctx context.C
 		Name:            nisitInfo.Name + " " + nisitInfo.Lastname,
 		NickName:        nisitInfo.Nickname,
 		TypeOfDpm:       nisitInfo.TypeOfDpm,
-		PictureURL:      nisitInfo.ImageURL,
+		PictureURL:      image,
 		InterviewID:     interviewParticipant.InterviewID,
 		Label:           interview.Label,
 		StartTime:       interview.StartTime,
