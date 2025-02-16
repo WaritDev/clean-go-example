@@ -67,6 +67,7 @@ func (a *authService) SignIn(ctx context.Context, req *requests.AuthValidation) 
 	return &responses.AuthResponse{
 		Email:       user.Email,
 		Name:        user.Name,
+		Role:        user.Role,
 		AccessToken: accessToken,
 	}, nil
 }
