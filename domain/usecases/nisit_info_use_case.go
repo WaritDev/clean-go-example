@@ -3,6 +3,8 @@ package usecases
 import (
 	"context"
 	"mime/multipart"
+	"sync"
+	"time"
 
 	"github.com/google/uuid"
 
@@ -12,6 +14,7 @@ import (
 	"github.com/cnc-csku/recruiting-web-backend/domain/requests"
 	"github.com/cnc-csku/recruiting-web-backend/domain/responses"
 	"github.com/cnc-csku/recruiting-web-backend/internal/infrastructure/storage"
+	"github.com/cnc-csku/recruiting-web-backend/utils"
 )
 
 type NisitInfoUseCase interface {
@@ -70,6 +73,11 @@ func (n *nisitInfoService) GetNisitInfoById(ctx context.Context, id string) (*re
 	if nisitInfo == nil {
 		return nil, exceptions.ErrNisitInfoNotFound
 	}
+	b, o := utils.ExtractS3ObjectInfo(nisitInfo.ImageURL)
+	pictureSignedURL, err := n.s3Client.GetSignedURL(ctx, b, o, 12*time.Hour)
+	if err != nil {
+		return nil, err
+	}
 
 	return &responses.NisitInfoResponse{
 		ID:                nisitInfo.ID,
@@ -82,7 +90,7 @@ func (n *nisitInfoService) GetNisitInfoById(ctx context.Context, id string) (*re
 		SocialContact:     nisitInfo.SocialContact,
 		PhoneNumber:       nisitInfo.PhoneNumber,
 		CurrentLiving:     nisitInfo.CurrentLiving,
-		ImageURL:          nisitInfo.ImageURL,
+		ImageURL:          pictureSignedURL,
 		ApplicationInfoId: nisitInfo.ApplicationInfoId,
 		CreatedAt:         nisitInfo.CreatedAt,
 		UpdatedAt:         nisitInfo.UpdatedAt,
@@ -94,6 +102,29 @@ func (n *nisitInfoService) GetNisitInfos(ctx context.Context, filter *requests.N
 	if err != nil {
 		return nil, err
 	}
+	if res == nil {
+		return nil, nil
+	}
+	var wg sync.WaitGroup
+	errChan := make(chan error, len(res))
+	for i := range res {
+		wg.Add(1)
+		go func(nisit *responses.NisitInfoWithYearResponse) {
+			defer wg.Done()
+			b, o := utils.ExtractS3ObjectInfo(nisit.ImageURL)
+			imageURL, err := n.s3Client.GetSignedURL(ctx, b, o, 12*time.Hour)
+			if err != nil {
+				errChan <- err
+				return
+			}
+			nisit.ImageURL = imageURL
+		}(&res[i])
+	}
+	wg.Wait()
+	close(errChan)
+	if len(errChan) > 0 {
+		return nil, <-errChan
+	}
 
 	return res, nil
 }
@@ -104,7 +135,22 @@ func (n *nisitInfoService) GetNisitInfosForm(ctx context.Context, userId string)
 		return nil, exceptions.ErrFieldRequired
 	}
 
-	return n.nisitInfoRepo.GetNisitForm(ctx, userId)
+	res, err := n.nisitInfoRepo.GetNisitForm(ctx, userId)
+	if err != nil {
+		return nil, err
+	}
+
+	if res == nil {
+		return nil, nil
+	}
+	b, o := utils.ExtractS3ObjectInfo(res.ImageURL)
+	imageURL, err := n.s3Client.GetSignedURL(ctx, b, o, 12*time.Hour)
+	if err != nil {
+		return nil, err
+	}
+
+	res.ImageURL = imageURL
+	return res, nil
 }
 
 // GetNisitInfoFormByNisitUuid implements NisitInfoUseCase.
@@ -113,7 +159,22 @@ func (n *nisitInfoService) GetNisitInfoFormByNisitUuid(ctx context.Context, id s
 		return nil, exceptions.ErrFieldRequired
 	}
 
-	return n.nisitInfoRepo.GetNisitFormByNisitUuid(ctx, id)
+	res , err :=  n.nisitInfoRepo.GetNisitFormByNisitUuid(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+
+	if res == nil {
+		return nil, nil
+	}
+	b, o := utils.ExtractS3ObjectInfo(res.ImageURL)
+	imageURL, err := n.s3Client.GetSignedURL(ctx, b, o, 12*time.Hour)
+	if err != nil {
+		return nil, err
+	}
+
+	res.ImageURL = imageURL
+	return res, nil
 }
 
 func (n *nisitInfoService) Upload(ctx context.Context, file *multipart.FileHeader) (string, error) {
