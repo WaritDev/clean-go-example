@@ -35,7 +35,7 @@ func (i *interviewParticipantHandler) GetInterviewParticipant(c *fiber.Ctx) erro
 		})
 	}
 	interviews, err := i.service.GetParticipantsInterviewTime(c.Context(), userID)
-	if errors.Is(err, exceptions.ErrUserNotFound) {
+	if err != nil && errors.Is(err, exceptions.ErrUserNotFound) {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
 			"message": err.Error(),
 		})
@@ -73,7 +73,13 @@ func (i *interviewParticipantHandler) Reserve(c *fiber.Ctx) error {
 	case nil:
 		return c.SendStatus(fiber.StatusOK)
 	case exceptions.ErrInterviewNotFound:
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"message": err.Error(),
+		})
 	case exceptions.ErrUserNotFound:
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"message": err.Error(),
+		})
 	case exceptions.ErrAlreadyReserved:
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
 			"message": err.Error(),
@@ -83,10 +89,6 @@ func (i *interviewParticipantHandler) Reserve(c *fiber.Ctx) error {
 			"message": err.Error(),
 		})
 	}
-
-	return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
-		"message": err.Error(),
-	})
 
 }
 
@@ -102,8 +104,14 @@ func (i *interviewParticipantHandler) Unreserve(c *fiber.Ctx) error {
 	case nil:
 		return c.SendStatus(fiber.StatusOK)
 	case exceptions.ErrInterviewNotFound:
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"message": err.Error(),
+		})
 	case exceptions.ErrUserNotFound:
-	case exceptions.ErrAlreadyReserved:
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"message": err.Error(),
+		})
+	case exceptions.ErrNotReserved:
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
 			"message": err.Error(),
 		})
@@ -112,8 +120,4 @@ func (i *interviewParticipantHandler) Unreserve(c *fiber.Ctx) error {
 			"message": err.Error(),
 		})
 	}
-
-	return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
-		"message": err.Error(),
-	})
 }

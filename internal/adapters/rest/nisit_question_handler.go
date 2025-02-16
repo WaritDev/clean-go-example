@@ -43,7 +43,13 @@ func (n *nisitQuestionHandler) AssignCommentAndScore(ctx *fiber.Ctx) error {
 	err = n.service.AssignCommentAndScore(ctx.Context(), nisit_id, question_id, req.Comment, req.Score)
 	switch err {
 	case exceptions.ErrNoQuestionFoundInThisNisit:
+		return ctx.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"message": err.Error(),
+		})
 	case exceptions.ErrInputInvalid:
+		return ctx.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"message": err.Error(),
+		})
 	case exceptions.ErrFieldRequired:
 		return ctx.Status(fiber.StatusBadRequest).JSON(fiber.Map{
 			"message": err.Error(),
@@ -55,8 +61,6 @@ func (n *nisitQuestionHandler) AssignCommentAndScore(ctx *fiber.Ctx) error {
 			"message": err.Error(),
 		})
 	}
-
-	return ctx.SendStatus(fiber.StatusInternalServerError)
 }
 
 // AssignQuestion implements NisitQuestionHandler.
@@ -71,7 +75,13 @@ func (n *nisitQuestionHandler) AssignQuestion(ctx *fiber.Ctx) error {
 
 	switch err {
 	case exceptions.ErrNisitInfoNotFound:
+		return ctx.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"message": err.Error(),
+		})
 	case exceptions.ErrQuestionNotFound:
+		return ctx.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"message": err.Error(),
+		})
 	case exceptions.ErrQuestionAlreadyAssign:
 		return ctx.Status(fiber.StatusBadRequest).JSON(fiber.Map{
 			"message": err.Error(),
@@ -83,9 +93,6 @@ func (n *nisitQuestionHandler) AssignQuestion(ctx *fiber.Ctx) error {
 			"message": err.Error(),
 		})
 	}
-
-	return ctx.SendStatus(fiber.StatusInternalServerError)
-
 }
 
 // GetQuestionsByNisitId implements NisitQuestionHandler.
@@ -123,6 +130,9 @@ func (n *nisitQuestionHandler) UnAssignQuestion(ctx *fiber.Ctx) error {
 
 	switch err {
 	case exceptions.ErrNisitInfoNotFound:
+		return ctx.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"message": err.Error(),
+		})
 	case exceptions.ErrQuestionNotFound:
 		return ctx.Status(fiber.StatusBadRequest).JSON(fiber.Map{
 			"message": err.Error(),
@@ -134,6 +144,5 @@ func (n *nisitQuestionHandler) UnAssignQuestion(ctx *fiber.Ctx) error {
 			"message": err.Error(),
 		})
 	}
-	return ctx.SendStatus(fiber.StatusInternalServerError)
 
 }
