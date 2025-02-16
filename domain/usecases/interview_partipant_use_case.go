@@ -25,11 +25,12 @@ type interviewParticipantService struct {
 	s3                       storage.S3Client
 }
 
-func NewInterviewParticipantService(interviewParticipant repositories.InterviewParticipantsRepository, nisitInfo repositories.NisitInfoRepository, interview repositories.InterviewRepository) InterviewParticipantUsecase {
+func NewInterviewParticipantService(interviewParticipant repositories.InterviewParticipantsRepository, nisitInfo repositories.NisitInfoRepository, interview repositories.InterviewRepository, s3 storage.S3Client) InterviewParticipantUsecase {
 	return &interviewParticipantService{
 		interviewParticipantRepo: interviewParticipant,
 		nisitInfoRepo:            nisitInfo,
 		interviewRepo:            interview,
+		s3:                       s3,
 	}
 }
 
