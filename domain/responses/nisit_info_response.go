@@ -11,6 +11,7 @@ type NisitInfoResponse struct {
 	SocialContact     string  `json:"socialContact" validate:"required"`
 	PhoneNumber       string  `json:"phoneNumber" db:"phone_number"`
 	CurrentLiving     string  `json:"currentLiving" db:"current_living"`
+	ImageName         string  `json:"imageName"`
 	ImageURL          string  `json:"imageUrl" db:"image_url"`
 	ApplicationInfoId string  `json:"applicationInfoId" db:"app_info_id"`
 	CreatedAt         string  `json:"createdAt" db:"created_at"`
@@ -29,6 +30,7 @@ type NisitInfoWithYearResponse struct {
 	SocialContact     string  `json:"socialContact" validate:"required"`
 	PhoneNumber       string  `json:"phoneNumber" db:"phone_number"`
 	CurrentLiving     string  `json:"currentLiving" db:"current_living"`
+	ImageName         string  `json:"imageName"`
 	ImageURL          string  `json:"imageUrl" db:"image_url"`
 	ApplicationInfoId string  `json:"applicationInfoId" db:"app_info_id"`
 	CreatedAt         string  `json:"createdAt" db:"created_at"`
@@ -44,6 +46,7 @@ type NisitInfoFormResponse struct {
 	TypeOfDpm             string  `json:"typeOfDpm" db:"type_of_dpm"`
 	PhoneNumber           string  `json:"phoneNumber" db:"phone_number"`
 	CurrentLiving         string  `json:"currentLiving" db:"current_living"`
+	ImageName             string  `json:"imageName"`
 	ImageURL              string  `json:"imageUrl" db:"image_url"`
 	Grade                 float64 `json:"grade" db:"grade"`
 	SocialContact         string  `json:"socialContact" db:"social_contact"`
@@ -56,5 +59,6 @@ type NisitInfoFormResponse struct {
 	Interests             string  `json:"interests" db:"interests"`
 	Hobbies               string  `json:"hobbies" db:"hobbies"`
 	NisitYearParticipated int     `json:"nisitYearParticipated" db:"nisit_year_participated"`
+	TranscriptName        string  `json:"transcriptName"`
 	TranscriptURL         string  `json:"transcriptUrl" db:"transcript_url"`
 }

@@ -90,6 +90,7 @@ func (n *nisitInfoService) GetNisitInfoById(ctx context.Context, id string) (*re
 		SocialContact:     nisitInfo.SocialContact,
 		PhoneNumber:       nisitInfo.PhoneNumber,
 		CurrentLiving:     nisitInfo.CurrentLiving,
+		ImageName:         o,
 		ImageURL:          pictureSignedURL,
 		ApplicationInfoId: nisitInfo.ApplicationInfoId,
 		CreatedAt:         nisitInfo.CreatedAt,
@@ -118,6 +119,7 @@ func (n *nisitInfoService) GetNisitInfos(ctx context.Context, filter *requests.N
 				return
 			}
 			nisit.ImageURL = imageURL
+			nisit.ImageName = o
 		}(&res[i])
 	}
 	wg.Wait()
@@ -143,19 +145,21 @@ func (n *nisitInfoService) GetNisitInfosForm(ctx context.Context, userId string)
 	if res == nil {
 		return nil, nil
 	}
-	b, o := utils.ExtractS3ObjectInfo(res.ImageURL)
-	imageURL, err := n.s3Client.GetSignedURL(ctx, b, o, 12*time.Hour)
+	b, o1 := utils.ExtractS3ObjectInfo(res.ImageURL)
+	imageURL, err := n.s3Client.GetSignedURL(ctx, b, o1, 12*time.Hour)
 	if err != nil {
 		return nil, err
 	}
-	b, o = utils.ExtractS3ObjectInfo(res.TranscriptURL)
-	transcriptURL, err := n.s3Client.GetSignedURL(ctx, b, o, 12*time.Hour)
+	b, o2 := utils.ExtractS3ObjectInfo(res.TranscriptURL)
+	transcriptURL, err := n.s3Client.GetSignedURL(ctx, b, o2, 12*time.Hour)
 	if err != nil {
 		return nil, err
 	}
 
 	res.ImageURL = imageURL
+	res.ImageName = o1
 	res.TranscriptURL = transcriptURL
+	res.TranscriptName = o2
 	return res, nil
 }
 
@@ -180,6 +184,7 @@ func (n *nisitInfoService) GetNisitInfoFormByNisitUuid(ctx context.Context, id s
 	}
 
 	res.ImageURL = imageURL
+	res.ImageName = o
 	return res, nil
 }
 

@@ -1,11 +1,11 @@
 package storage
 
-
 import (
 	"context"
 	"fmt"
 	"io"
-	"log"
+
+	// "log"
 	"net/http"
 	"net/url"
 	"time"
@@ -39,13 +39,13 @@ func NewMinIOClient(ctx context.Context, cfg *configs.Config) S3Client {
 		panic(err)
 	}
 
-	// test connection
-	_, err = client.BucketExists(ctx, cfg.S3.BucketName)
-	if err != nil {
-		log.Fatal("🚫 Cannot connect to MinIO | ", err)
-	} else {
-		log.Println("🫙  Connected to MinIO")
-	}
+	// // test connection
+	// _, err = client.BucketExists(ctx, cfg.S3.BucketName)
+	// if err != nil {
+	// 	log.Fatal("🚫 Cannot connect to MinIO | ", err)
+	// } else {
+	// 	log.Println("🫙  Connected to MinIO")
+	// }
 
 	return &minioClient{
 		client: client,
