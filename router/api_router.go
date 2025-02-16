@@ -27,7 +27,7 @@ func RegisterApiRouter(app *fiber.App, handler *rest.Handler, cfg *configs.Confi
 
 	app.Post("/upload", handler.NisitInfo.UploadFile)
 
-	app.Get("/user", handler.User.GetUser)
+	// app.Get("/user", handler.User.GetUser)
 	app.Get("/app/:ID", handler.ApplicationInfo.FindByApplicationInfoId)
 
 	app.Get("/nisit/:ID", handler.NisitInfo.FindNisitInfoById)
