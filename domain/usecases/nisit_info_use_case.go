@@ -205,6 +205,11 @@ func (n *nisitInfoService) Upload(ctx context.Context, file *multipart.FileHeade
 	if contentType != "image/jpeg" && contentType != "image/png" && contentType != "application/pdf" {
 		return "", exceptions.ErrInvalidFileFormat
 	}
-
-	return n.s3Client.Upload(ctx, n.cfg.S3.BucketName, objectName, fileBuffer, fileSize, contentType)
+	var bucket string
+	if contentType == "application/pdf" {
+		bucket = "cnc-recruit-pdf-dev"
+	} else {
+		bucket = "cnc-recruit-image-dev"
+	}
+	return n.s3Client.Upload(ctx, bucket, objectName, fileBuffer, fileSize, contentType)
 }

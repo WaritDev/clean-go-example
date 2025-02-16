@@ -35,7 +35,7 @@ type S3 struct {
 	AccessKey  string `env:"ACCESS_KEY"`
 	SecretKey  string `env:"SECRET_KEY"`
 	UseSSL     bool   `env:"USE_SSL"`
-	BucketName string `env:"BUCKET_NAME"`
+	// BucketName string `env:"BUCKET_NAME"`
 }
 
 func NewConfig() *Config {
