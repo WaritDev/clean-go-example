@@ -145,21 +145,23 @@ func (n *nisitInfoService) GetNisitInfosForm(ctx context.Context, userId string)
 	if res == nil {
 		return nil, nil
 	}
-	b, o1 := utils.ExtractS3ObjectInfo(res.ImageURL)
-	imageURL, err := n.s3Client.GetSignedURL(ctx, b, o1, 12*time.Hour)
+	b1, o1 := utils.ExtractS3ObjectInfo(res.ImageURL)
+	imageURL, err := n.s3Client.GetSignedURL(ctx, b1, o1, 12*time.Hour)
 	if err != nil {
 		return nil, err
 	}
-	b, o2 := utils.ExtractS3ObjectInfo(res.TranscriptURL)
-	transcriptURL, err := n.s3Client.GetSignedURL(ctx, b, o2, 12*time.Hour)
+	b2, o2 := utils.ExtractS3ObjectInfo(res.TranscriptURL)
+	transcriptURL, err := n.s3Client.GetSignedURL(ctx, b2, o2, 12*time.Hour)
 	if err != nil {
 		return nil, err
 	}
 
 	res.ImageURL = imageURL
 	res.ImageName = o1
+	res.ImageBucket = b1
 	res.TranscriptURL = transcriptURL
 	res.TranscriptName = o2
+	res.TranscriptBucket = b2
 	return res, nil
 }
 

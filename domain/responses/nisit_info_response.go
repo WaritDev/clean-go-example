@@ -46,6 +46,7 @@ type NisitInfoFormResponse struct {
 	TypeOfDpm             string  `json:"typeOfDpm" db:"type_of_dpm"`
 	PhoneNumber           string  `json:"phoneNumber" db:"phone_number"`
 	CurrentLiving         string  `json:"currentLiving" db:"current_living"`
+	ImageBucket           string  `json:"imageBucket"`
 	ImageName             string  `json:"imageName"`
 	ImageURL              string  `json:"imageUrl" db:"image_url"`
 	Grade                 float64 `json:"grade" db:"grade"`
@@ -59,6 +60,7 @@ type NisitInfoFormResponse struct {
 	Interests             string  `json:"interests" db:"interests"`
 	Hobbies               string  `json:"hobbies" db:"hobbies"`
 	NisitYearParticipated int     `json:"nisitYearParticipated" db:"nisit_year_participated"`
+	TranscriptBucket      string  `json:"transcriptBucket"`
 	TranscriptName        string  `json:"transcriptName"`
 	TranscriptURL         string  `json:"transcriptUrl" db:"transcript_url"`
 }
