@@ -41,19 +41,18 @@ func (n *NisitInfoPostgreSQLRepository) Update(ctx context.Context, req *request
 	query := `
     UPDATE public.nisit_infos
 	SET 
-		nisit_id = COALESCE($2, nisit_id),
-		name = COALESCE($3, name),
-		lastname = COALESCE($4, lastname),
-		nickname = COALESCE($5, nickname),
-		type_of_dpm = COALESCE($6, type_of_dpm),
-		social_contact = COALESCE($7, social_contact),
-		phone_number = COALESCE($8, phone_number),
-		current_living = COALESCE($9, current_living),
-		image_url = COALESCE($10, image_url),
-		updated_at = $11
+	    nisit_id = COALESCE($2, nisit_id),
+	    name = COALESCE($3, name),
+	    lastname = COALESCE($4, lastname),
+	    nickname = COALESCE($5, nickname),
+	    type_of_dpm = COALESCE($6, type_of_dpm),
+	    social_contact = COALESCE($7, social_contact),
+	    phone_number = COALESCE($8, phone_number),
+	    current_living = COALESCE($9, current_living),
+	    image_url = CASE WHEN $10 IS NOT NULL THEN $10 ELSE image_url END,
+	    updated_at = $11
 	WHERE user_id = $1
-	RETURNING
-		app_info_id;
+	RETURNING app_info_id;
 	`
 
 	// Execute the query
@@ -88,7 +87,7 @@ func (n *NisitInfoPostgreSQLRepository) Update(ctx context.Context, req *request
           interests = COALESCE($8 , interests),
           hobbies = COALESCE($9 , hobbies),
           nisit_year_participated = COALESCE($10 , nisit_year_participated),
-          transcript_url = COALESCE($11 , transcript_url),
+          transcript_url = CASE WHEN $11 IS NOT NULL THEN $11 ELSE transcript_url END,
           updated_at = CURRENT_TIMESTAMP
       WHERE id = $12
     `
