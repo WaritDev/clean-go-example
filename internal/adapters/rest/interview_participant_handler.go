@@ -1,6 +1,8 @@
 package rest
 
 import (
+	"errors"
+
 	"github.com/cnc-csku/recruiting-web-backend/domain/exceptions"
 	"github.com/cnc-csku/recruiting-web-backend/domain/usecases"
 	"github.com/cnc-csku/recruiting-web-backend/utils"
@@ -33,6 +35,11 @@ func (i *interviewParticipantHandler) GetInterviewParticipant(c *fiber.Ctx) erro
 		})
 	}
 	interviews, err := i.service.GetParticipantsInterviewTime(c.Context(), userID)
+	if errors.Is(err, exceptions.ErrUserNotFound) {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"message": err.Error(),
+		})
+	}
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
 			"message": err.Error(),
