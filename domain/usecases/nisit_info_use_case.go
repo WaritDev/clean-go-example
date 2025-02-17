@@ -216,9 +216,9 @@ func (n *nisitInfoService) Upload(ctx context.Context, file *multipart.FileHeade
 	}
 	var bucket string
 	if contentType == "application/pdf" {
-		bucket = "cnc-recruit-pdf-dev"
+		bucket = "cnc-recruit-pdf"
 	} else {
-		bucket = "cnc-recruit-image-dev"
+		bucket = "cnc-recruit-image"
 	}
 	return n.s3Client.Upload(ctx, bucket, objectName, fileBuffer, fileSize, contentType)
 }

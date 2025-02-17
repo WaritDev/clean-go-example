@@ -22,8 +22,6 @@ type Config struct {
 
 	GoogleClientID     string `env:"GOOGLE_CLIENT_ID"`
 	GoogleClientSecret string `env:"GOOGLE_CLIENT_SECRET"`
-	RedirectURL        string `env:"REDIRECT_URL"`
-	GoogleUserInfo     string `env:"GOOGLE_USER_INFO"`
 
 	CORSAllowOrigins string `env:"CORS_ORIGIN"`
 
@@ -31,11 +29,10 @@ type Config struct {
 }
 
 type S3 struct {
-	Endpoint   string `env:"ENDPOINT"`
-	AccessKey  string `env:"ACCESS_KEY"`
-	SecretKey  string `env:"SECRET_KEY"`
-	UseSSL     bool   `env:"USE_SSL"`
-	// BucketName string `env:"BUCKET_NAME"`
+	Endpoint  string `env:"ENDPOINT"`
+	AccessKey string `env:"ACCESS_KEY"`
+	SecretKey string `env:"SECRET_KEY"`
+	UseSSL    bool   `env:"USE_SSL"`
 }
 
 func NewConfig() *Config {

@@ -7,7 +7,6 @@ import (
 
 	"github.com/cnc-csku/recruiting-web-backend/configs"
 	"github.com/cnc-csku/recruiting-web-backend/internal/handler"
-	googleAuth "github.com/cnc-csku/recruiting-web-backend/internal/infrastructure/auth"
 	"github.com/cnc-csku/recruiting-web-backend/internal/infrastructure/storage"
 	"github.com/cnc-csku/recruiting-web-backend/router"
 	"github.com/gofiber/fiber/v2"
@@ -44,8 +43,6 @@ func main() {
 	}
 
 	defer db.Close()
-
-	googleAuth.InitGoogleAuth(cfg)
 
 	// Minio
 	s3Client := storage.NewMinIOClient(ctx, cfg)
