@@ -1,10 +1,8 @@
 name: "Deploy Production"
 on:
   push:
-    branches:
-      - "feature/*"
-    # tags:
-    #   - "v[0-9]+.[0-9]+.[0-9]+"
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
 env:
   APP_NAME: "cnc-recruit-backend"
   REGISTRY_URL: "registry.cnclab.cc"
@@ -29,8 +27,7 @@ jobs:
       - name: "Build and push container"
         run: |-
           IMAGE_NAME="${{ env.REGISTRY_URL }}/cnc/${{ env.APP_NAME }}"
-          # IMAGE_TAG="${GITHUB_REF#refs/*/}"
-          # IMAGE_TAG="TEST"
+          IMAGE_TAG="${GITHUB_REF#refs/*/}"
 
           docker build -f docker/prod.Dockerfile -t "${IMAGE_NAME}:${IMAGE_TAG}" .
           docker push "${IMAGE_NAME}:${IMAGE_TAG}"
@@ -45,25 +42,25 @@ jobs:
         uses: "actions/checkout@v4"
         with:
           repository: cnc-csku/cnc-ops
-          token: ${{ secrets.GITHUB_TOKEN }}
+          token: ${{ secrets.GH_PAT }}
           path: cnc-ops
 
       - name: Get the version from GITHUB_REF
         id: version
         run: |
-            VERSION="${GITHUB_REF#refs/*/}"  # Extract version from the GitHub ref
-            # echo "VERSION=$VERSION" >> $GITHUB_ENV
-            echo "VERSION="TEST"" >> $GITHUB_ENV
+          VERSION="${GITHUB_REF#refs/*/}"  # Extract version from the GitHub ref
+          echo "VERSION=$VERSION" >> $GITHUB_ENV
 
       - name: Update version in vars.json in cnc-ops
         run: |
           echo "Updating version in cnc-ops vars.json in namespace ${{ env.NAMESPACE }} to $VERSION"
-          jq --arg VERSION "$VERSION" '.[${{ env.NAMESPACE }}].version = $VERSION' cnc-ops/projects/cnc/cnc-recruit-backend/vars/vars.json > tmp.json && mv tmp.json cnc-ops/projects/cnc/cnc-recruit-backend/vars/vars.json
+          jq --arg VERSION "$VERSION" --arg NAMESPACE "${{ env.NAMESPACE }}" '.["$NAMESPACE"].version = $VERSION' cnc-ops/projects/cnc/cnc-recruit-backend/vars/vars.json > tmp.json && mv tmp.json cnc-ops/projects/cnc/cnc-recruit-backend/vars/vars.json
 
       - name: Commit changes to cnc-ops
         run: |
+          cd cnc-ops
           git config --global user.name "github-actions"
           git config --global user.email "github-actions@github.com"
-          git add cnc-ops/projects/cnc/cnc-recruit-backend/vars/vars.json
+          git add projects/cnc/cnc-recruit-backend/vars/vars.json
           git commit -m "Update version ${{ env.APP_NAME }} in namespace ${{ env.NAMESPACE }} to $VERSION"
-          git push https://github.com/cnc-csku/cnc-ops.git HEAD:main 
+          git push https://github.com/cnc-csku/cnc-ops.git HEAD:main
