@@ -54,7 +54,7 @@ jobs:
       - name: Update version in vars.json in cnc-ops
         run: |
           echo "Updating version in cnc-ops vars.json in namespace ${{ env.NAMESPACE }} to $VERSION"
-          jq --arg VERSION "$VERSION" --arg NAMESPACE "${{ env.NAMESPACE }}" '.["$NAMESPACE"].version = $VERSION' cnc-ops/projects/cnc/cnc-recruit-backend/vars/vars.json > tmp.json && mv tmp.json cnc-ops/projects/cnc/cnc-recruit-backend/vars/vars.json
+          jq --arg VERSION "$VERSION" --arg NAMESPACE "${{ env.NAMESPACE }}" '.["${{ env.NAMESPACE }}"].version = $VERSION' cnc-ops/projects/cnc/cnc-recruit-backend/vars/vars.json > tmp.json && mv tmp.json cnc-ops/projects/cnc/cnc-recruit-backend/vars/vars.json
 
       - name: Commit changes to cnc-ops
         run: |
