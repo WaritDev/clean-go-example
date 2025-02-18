@@ -1,6 +1,6 @@
 include .env
 
-DB_URI="postgresql://$(DB_USERNAME):$(DB_PASSWORD)@localhost:5430/$(DB_DATABASE)?sslmode=disable"
+DB_URI="postgresql://$(DB_USERNAME):$(DB_PASSWORD)@${DB_HOST}:${DB_PORT}/$(DB_DATABASE)?sslmode=${DB_SSL_MODE}"
 MIGRATIONS_PATH=internal/infrastructure/migrations
 step=1
 re-docker:
