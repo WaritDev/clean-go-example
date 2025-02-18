@@ -31,8 +31,8 @@ func main() {
 		AllowMethods:     "GET, POST, PUT, DELETE, PATCH",
 	}))
 
-	pgURI := fmt.Sprintf("host=%s port=%s user=%s password=%s dbname=%s sslmode=disable",
-		cfg.DBHost, cfg.DBPort, cfg.DBUsername, cfg.DBPassword, cfg.DBName)
+	pgURI := fmt.Sprintf("host=%s port=%s user=%s password=%s dbname=%s sslmode=%s",
+		cfg.DBHost, cfg.DBPort, cfg.DBUsername, cfg.DBPassword, cfg.DBName, cfg.SSLMode)
 
 	db, err := sqlx.ConnectContext(ctx, "pgx", pgURI)
 

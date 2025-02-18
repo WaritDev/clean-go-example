@@ -15,6 +15,7 @@ type Config struct {
 	DBUsername string `env:"DB_USERNAME"`
 	DBPassword string `env:"DB_PASSWORD"`
 	DBPort     string `env:"DB_PORT"`
+	SSLMode    string `env:"SSL_MODE"`
 	Schema     string `env:"SCHEMA"`
 
 	JWTSecret     string `env:"JWT_SECRET"`
