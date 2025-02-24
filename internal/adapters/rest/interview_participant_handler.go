@@ -28,7 +28,12 @@ func NewInterviewParticipantHandler(service usecases.InterviewParticipantUsecase
 
 // GetInterviewParticipant implements InterviewParticipantHandler.
 func (i *interviewParticipantHandler) GetInterviewParticipant(c *fiber.Ctx) error {
-	userID := utils.GetUserIDFromJWT(c)
+	userID, err := utils.GetUserIDFromJWT(c)
+	if err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"message": err.Error(),
+		})
+	}
 	if userID == "" {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
 			"message": "userID not found",
@@ -63,12 +68,17 @@ func (i *interviewParticipantHandler) GetInterviewParticipants(c *fiber.Ctx) err
 
 // Reserve implements InterviewParticipantHandler.
 func (i *interviewParticipantHandler) Reserve(c *fiber.Ctx) error {
-	userID := utils.GetUserIDFromJWT(c)
+	userID, err := utils.GetUserIDFromJWT(c)
+	if err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"message": err.Error(),
+		})
+	}
 	interviewID := c.Params("ID")
 	if userID == "" || interviewID == "" {
 		return c.SendStatus(fiber.StatusBadRequest)
 	}
-	err := i.service.ReserveOne(c.Context(), userID, interviewID)
+	err = i.service.ReserveOne(c.Context(), userID, interviewID)
 	switch err {
 	case nil:
 		return c.SendStatus(fiber.StatusOK)
@@ -94,12 +104,17 @@ func (i *interviewParticipantHandler) Reserve(c *fiber.Ctx) error {
 
 // Unreserve implements InterviewParticipantHandler.
 func (i *interviewParticipantHandler) Unreserve(c *fiber.Ctx) error {
-	userID := utils.GetUserIDFromJWT(c)
+	userID, err := utils.GetUserIDFromJWT(c)
+	if err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"message": err.Error(),
+		})
+	}
 	interviewID := c.Params("ID")
 	if userID == "" || interviewID == "" {
 		return c.SendStatus(fiber.StatusBadRequest)
 	}
-	err := i.service.UnreserveOne(c.Context(), userID, interviewID)
+	err = i.service.UnreserveOne(c.Context(), userID, interviewID)
 	switch err {
 	case nil:
 		return c.SendStatus(fiber.StatusOK)

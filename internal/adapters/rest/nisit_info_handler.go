@@ -44,7 +44,12 @@ func (n *nisitInfoHandler) Create(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusBadRequest).JSON(err)
 	}
 
-	currUserId := utils.GetUserIDFromJWT(c)
+	currUserId, err := utils.GetUserIDFromJWT(c)
+	if err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"message": err.Error(),
+		})
+	}
 
 	// Create Nisit Info
 	if err := n.service.Create(c.Context(), req, currUserId); err != nil {
@@ -93,14 +98,19 @@ func (n *nisitInfoHandler) FindNisitInfoById(c *fiber.Ctx) error {
 }
 
 func (n *nisitInfoHandler) Edit(c *fiber.Ctx) error {
-	id := utils.GetUserIDFromJWT(c)
+	id, err := utils.GetUserIDFromJWT(c)
+	if err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"message": err.Error(),
+		})
+	}
 	if id == "" {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
 			"message": "id not found",
 		})
 	}
 	var nisit_uuid uuid.UUID
-	err := nisit_uuid.Scan(id)
+	err = nisit_uuid.Scan(id)
 	if err != nil {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
 			"error": err.Error(),
@@ -150,7 +160,12 @@ func (n *nisitInfoHandler) GetNisits(c *fiber.Ctx) error {
 
 // GetNisitForm implements NisitInfoHandler.
 func (n *nisitInfoHandler) GetNisitForm(c *fiber.Ctx) error {
-	userId := utils.GetUserIDFromJWT(c)
+	userId , err:= utils.GetUserIDFromJWT(c)
+	if err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"message": err.Error(),
+		})
+	}
 	// print(userId)
 	form, err := n.service.GetNisitInfosForm(c.Context(), userId)
 	if err != nil {

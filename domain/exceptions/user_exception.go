@@ -6,4 +6,5 @@ var (
 	ErrUserNotFound    = errors.New("user not found")
 	ErrDuplicatedEmail = errors.New("duplicated email")
 	ErrLoginFailed     = errors.New("login failed")
+	ErrTokenNotFound   = errors.New("token not found")
 )
