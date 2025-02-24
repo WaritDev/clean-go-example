@@ -58,7 +58,12 @@ func (u *userHandler) Register(c *fiber.Ctx) error {
 
 // GetUser implements UserHandler.
 func (u *userHandler) GetUser(c *fiber.Ctx) error {
-	id := utils.GetUserIDFromJWT(c)
+	id, err := utils.GetUserIDFromJWT(c)
+	if err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"message": err.Error(),
+		})
+	}
 	if id == "" {
 		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{
 			"message": "user not found",
